@@ -159,15 +159,47 @@ button,input,select,textarea{font-family:inherit}
 .empty-icon{font-size:42px;color:#c9d7df;margin-bottom:12px}
 .required-tip{color:#f12222;font-size:11px;display:none;margin-top:4px}
 .required-tip.show{display:block}
+.hidden{display:none!important}
+.quick-risk-buttons{display:flex;align-items:center;gap:4px}
+.more-type-panel{position:absolute;right:10px;top:10px;bottom:10px;width:340px;background:#fff;border:1px solid #d3d3d3;box-shadow:-3px 0 12px rgba(0,0,0,.12);z-index:120;display:flex;flex-direction:column;transform:translateX(calc(100% + 20px));transition:transform .2s ease}
+.more-type-panel.show{transform:translateX(0)}
+.more-type-body{padding:16px 14px;flex:1}
+.more-type-tip{margin-top:12px;padding:8px 10px;background:#f7fbfd;border:1px solid #d5e9f4;color:#666;line-height:19px}
+.system-settings{height:calc(100vh - 44px);background:#fff;display:flex;flex-direction:column;overflow:hidden}
+.settings-tabs{height:50px;border-bottom:1px solid #d3d3d3;display:flex;align-items:stretch;background:#fff;padding-left:12px;flex:none}
+.settings-tab{min-width:104px;padding:0 18px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#333;border-bottom:3px solid transparent;cursor:pointer}
+.settings-tab.active{color:#0097cf;border-bottom-color:#23c2ff;background:#f7fbfd}
+.settings-actions{margin-left:auto;display:flex;align-items:center;gap:8px;padding:0 14px}
+.settings-content{flex:1;overflow:auto;background:#fff;padding:5px 8px 18px}
+.settings-section{border-top:2px solid #378cbe;border-left:1px solid #d3d3d3;border-right:1px solid #d3d3d3;border-bottom:1px solid #d3d3d3;margin-bottom:8px}
+.settings-section-title{height:34px;background:#f0f6fa;border-bottom:1px solid #d3d3d3;display:flex;align-items:center;padding:0 10px;color:#333}
+.settings-section-body{padding:14px 18px 6px;display:grid;grid-template-columns:repeat(4,minmax(260px,1fr));column-gap:28px;row-gap:12px}
+.setting-item{display:flex;align-items:flex-start;min-height:30px}
+.setting-label{width:126px;text-align:right;padding-right:10px;color:#1818f0;line-height:26px;flex:none}
+.setting-control{flex:1;min-width:0;display:flex;align-items:center;gap:7px;line-height:26px}
+.setting-control .fn-input,.setting-control .fn-select{width:140px}
+.setting-link{color:#0097cf;cursor:pointer;white-space:nowrap}
+.setting-help{color:#999;font-size:11px;line-height:17px;margin-top:3px}
+.multi-select{position:relative;width:140px;line-height:normal}
+.multi-select-trigger{height:26px;border:1px solid rgba(34,36,38,.2);border-radius:2px;background:#fff;padding:0 26px 0 7px;display:flex;align-items:center;color:#333;cursor:pointer;position:relative;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.multi-select-trigger::after{content:"";position:absolute;right:8px;top:10px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #9aa7ae}
+.multi-select.open .multi-select-trigger{border-color:#0097cf;background:#e2f7ff}
+.multi-select.open .multi-select-trigger::after{border-top:none;border-bottom:5px solid #0097cf}
+.multi-select-menu{display:none;position:absolute;left:0;top:27px;width:180px;background:#fff;border:1px solid #8ab0c5;box-shadow:0 2px 7px rgba(0,0,0,.18);z-index:80;padding:3px 0}
+.multi-select.open .multi-select-menu{display:block}
+.multi-select-option{height:30px;display:flex;align-items:center;gap:9px;padding:0 10px;color:#333;cursor:pointer}
+.multi-select-option:hover{background:#a9dafb}
+.multi-select-option input{width:13px;height:13px;accent-color:#0097cf}
+.multi-select-option.all{border-bottom:1px solid #e4eef6}
 </style>
 </head>
 <body>
 <div class="topbar">
   <div class="topbar-logo"><span class="topbar-logo-mark">财</span>财运通</div>
-  <div class="topbar-nav"><span>工作台</span><span>运单管理</span><span class="active">线路管理</span><span>在途管理</span></div>
+  <div class="topbar-nav"><span>工作台</span><span>运单管理</span><span class="active" id="routeNav">线路管理</span><span>在途管理</span><span id="settingsNav">系统设置</span></div>
   <div class="topbar-right"><span>消息</span><span>帮助中心</span><span>王述旭 ▾</span></div>
 </div>
-<div class="workspace">
+<div class="workspace" id="routeWorkspace">
   <aside class="sidebar">
     <div class="sidebar-group-title">线路管理</div>
     <div class="sidebar-item"><span class="sidebar-icon">▤</span>标准线路</div>
@@ -187,11 +219,8 @@ button,input,select,textarea{font-family:inherit}
     <div class="content">
       <section class="map-card">
         <div class="map-toolbar">
-          <button class="tool-btn risk-add-btn" id="addCrossroadBtn"><span class="tool-symbol">╋</span>添加风险路口</button>
-          <button class="tool-btn risk-add-btn" id="addDownhillBtn"><span class="tool-symbol">↘</span>添加风险长下坡</button>
-          <button class="tool-btn risk-add-btn" id="addCurveBtn"><span class="tool-symbol">◜</span>添加风险弯道</button>
-          <button class="tool-btn risk-add-btn" id="addSegmentBtn"><span class="tool-symbol">┆</span>添加风险路段</button>
-          <button class="tool-btn risk-add-btn" id="addCustomBtn" style="color:#532fe6"><span class="tool-symbol">⌖</span>自定义风险点</button>
+          <div class="quick-risk-buttons" id="quickRiskButtons"></div>
+          <button class="tool-btn" id="moreTypesBtn"><span class="tool-symbol">•••</span>更多</button>
           <div class="divider"></div>
           <button class="tool-btn" id="listBtn"><span class="tool-symbol">☷</span>已添加风险 <b id="riskCount">3</b></button>
           <div class="toolbar-tip"><i>i</i><span id="toolbarTipText">选择风险类型后，在标准线路上标注位置</span></div>
@@ -257,60 +286,70 @@ button,input,select,textarea{font-family:inherit}
           <div class="segment-overlay" data-id="risk-3" style="left:67.2%;top:21%;width:122px;transform:rotate(-66deg)" title="风险路段"></div>
           <div class="segment-end" style="left:67.2%;top:21%"></div><div class="segment-end" style="left:71.6%;top:5.8%"></div>
           <div class="simulate-bar hidden" id="simulateBar"><span>模拟车辆正在沿标准线路行驶</span><button class="fn-btn fn-btn--text" id="stopPreviewBtn">结束模拟</button></div>
+          <div class="more-type-panel" id="moreTypePanel">
+            <div class="panel-header"><span id="morePanelTitle">风险提醒配置</span><span class="close" id="closeMoreTypes">×</span></div>
+            <div class="more-type-body">
+              <div class="form-section">
+                <div class="section-title">风险信息</div>
+                <div class="form-item"><label class="fn-label required">风险类型</label><div class="form-control"><select class="fn-select" id="moreRiskTypeSelect"></select></div></div>
+                <div class="form-item"><label class="fn-label">标注方式</label><div class="form-control"><div class="static-value" id="moreMarkTypeText">风险点</div></div></div>
+              </div>
+              <div class="form-section">
+                <div class="section-title">提醒设置</div>
+                <div class="form-item"><label class="fn-label required">提醒内容</label><div class="form-control"><textarea class="fn-textarea" id="moreReminderText"></textarea></div></div>
+                <div class="form-item"><label class="fn-label required">触发时机</label><div class="form-control"><div class="input-unit"><span>进入前</span><input class="fn-input" type="number" min="100" max="5000" step="100" id="moreTriggerDistance"><span>米</span></div><div class="input-help">可配置 100～5000 米</div></div></div>
+              </div>
+              <div class="rule-card">司机进入风险区域前 <strong id="moreRuleDistance">500 米</strong>，系统将发送风险提醒。</div>
+              <div class="more-type-tip" id="moreTypeTip">选择后点击“添加”，再在线路上点击一次完成风险点标注。</div>
+            </div>
+            <div class="panel-footer"><button class="fn-btn fn-btn--danger hidden" id="deleteMoreRiskBtn">删除</button><button class="fn-btn fn-btn--default" id="cancelMoreTypes">取消</button><button class="fn-btn fn-btn--primary" id="confirmMoreType">添加</button></div>
+          </div>
         </div>
       </section>
-      <aside class="config-panel" id="configPanel">
-        <div class="panel-header"><span id="panelTitle">风险点配置</span><span class="close" id="closePanel">×</span></div>
-        <div class="panel-body" id="panelBody">
-          <div class="form-section">
-            <div class="section-title">风险信息</div>
-            <div class="form-item"><label class="fn-label required">标注类型</label><div class="form-control"><select class="fn-select" id="markType"><option value="point">风险点</option><option value="segment">风险路段</option></select></div></div>
-            <div class="form-item"><label class="fn-label required">风险名称</label><div class="form-control"><input class="fn-input" id="riskName" maxlength="10" value="急弯路段" placeholder="请输入风险名称"/><div class="required-tip" id="riskNameTip">请输入风险名称</div></div></div>
-            <div class="form-item"><label class="fn-label required">标记颜色</label><div class="form-control"><div class="color-options" id="riskColorOptions"><span class="color-option active" data-risk-color="#f05b54" style="background:#f05b54"></span><span class="color-option" data-risk-color="#ff9904" style="background:#ff9904"></span><span class="color-option" data-risk-color="#8f5720" style="background:#8f5720"></span><span class="color-option" data-risk-color="#532fe6" style="background:#532fe6"></span><span class="color-option" data-risk-color="#4788ec" style="background:#4788ec"></span><span class="color-option" data-risk-color="#14aa65" style="background:#14aa65"></span><span class="color-option" data-risk-color="#4e6276" style="background:#4e6276"></span></div></div></div>
-            <div class="form-item"><label class="fn-label required">风险位置</label><div class="form-control"><input class="fn-input" id="riskLocation" value="大广高速 G45 开封段 K1723+500"/><div class="required-tip" id="locationTip">请先在地图上标注风险位置</div></div></div>
-          </div>
-          <div class="form-section">
-            <div class="section-title">提醒设置</div>
-            <div class="form-item"><label class="fn-label required">提醒内容</label><div class="form-control"><textarea class="fn-textarea" id="reminderText">前方急弯，请提前减速，谨慎驾驶。</textarea></div></div>
-            <div class="form-item"><label class="fn-label required">触发时机</label><div class="form-control"><div class="input-unit"><span>进入前</span><input class="fn-input" type="number" min="100" max="5000" step="100" id="triggerDistance" value="500"><span>米</span></div><div class="input-help">可配置 100～5000 米</div><div class="required-tip" id="distanceTip">请输入 100～5000 米</div></div></div>
-          </div>
-          <div class="rule-card">司机进入风险区域前 <strong id="ruleDistance">500 米</strong>，系统将发送风险提醒。</div>
-        </div>
-        <div class="panel-footer"><button class="fn-btn fn-btn--danger" id="deleteRiskBtn">删除</button><button class="fn-btn fn-btn--default" id="cancelRiskBtn">取消</button><button class="fn-btn fn-btn--primary" id="saveRiskBtn">保存风险提醒</button></div>
-      </aside>
     </div>
   </main>
 </div>
 
-<div class="dialog-mask" id="typeDialog">
-  <div class="fn-dialog">
-    <div class="fn-dialog-header">风险类型管理<span class="fn-dialog-close" data-close="typeDialog">×</span></div>
-    <div class="fn-dialog-body">
-      <div class="dialog-toolbar"><button class="fn-btn fn-btn--primary" id="newTypeBtn">+ 新增风险类型</button><input class="fn-input search" id="typeSearch" placeholder="搜索类型名称"></div>
-      <div class="fn-table-wrap">
-        <table class="fn-table">
-          <thead><tr><th style="width:150px">风险类型</th><th>默认提醒内容</th><th style="width:105px">默认提前距离</th><th style="width:70px">状态</th><th style="width:110px">操作</th></tr></thead>
-          <tbody id="typeTableBody"></tbody>
-        </table>
+<section class="system-settings hidden" id="systemSettings">
+  <div class="settings-tabs">
+    <div class="settings-tab">运单设置</div><div class="settings-tab">运营设置</div><div class="settings-tab">任务设置</div><div class="settings-tab">财务设置</div><div class="settings-tab">会计设置</div><div class="settings-tab">客服设置</div><div class="settings-tab">评价设置</div><div class="settings-tab">消息设置</div><div class="settings-tab active">基础设置</div><div class="settings-tab">字典设置</div><div class="settings-tab">扣款设置</div><div class="settings-tab">APP设置</div><div class="settings-tab">其它设置</div>
+    <div class="settings-actions"><button class="fn-btn fn-btn--default">编辑设置类别</button><button class="fn-btn fn-btn--primary" id="saveSettingsBtn">保存</button></div>
+  </div>
+  <div class="settings-content">
+    <div class="settings-section">
+      <div class="settings-section-title">路由设置</div>
+      <div class="settings-section-body">
+        <div class="setting-item"><div class="setting-label">新增路由时节点数不超过</div><div class="setting-control"><select class="fn-select"><option>4</option></select></div></div>
+        <div class="setting-item"><div class="setting-label">手动新增路由的节点类型</div><div class="setting-control"><select class="fn-select"><option>网点,分拨中心,货站</option></select></div></div>
+        <div class="setting-item"><div class="setting-label">必填项设置</div><div class="setting-control"><select class="fn-select"><option>路由属性</option></select></div></div>
       </div>
     </div>
-    <div class="fn-dialog-footer"><button class="fn-btn fn-btn--primary" data-close="typeDialog">完成</button></div>
-  </div>
-</div>
-
-<div class="dialog-mask" id="editTypeDialog">
-  <div class="fn-dialog fn-dialog--small">
-    <div class="fn-dialog-header"><span id="editTypeTitle">新增风险类型</span><span class="fn-dialog-close" data-close="editTypeDialog">×</span></div>
-    <div class="fn-dialog-body">
-      <div class="form-item"><label class="fn-label required">类型名称</label><div class="form-control"><input class="fn-input" id="typeNameInput" maxlength="10" placeholder="最多10个字"><div class="required-tip" id="typeNameTip">请输入类型名称</div></div></div>
-      <div class="form-item"><label class="fn-label required">图标</label><div class="form-control"><div class="icon-options" id="iconOptions"><button class="icon-option active" data-icon="!">!</button><button class="icon-option" data-icon="↪">↪</button><button class="icon-option" data-icon="⇣">⇣</button><button class="icon-option" data-icon="水">水</button><button class="icon-option" data-icon="窄">窄</button><button class="icon-option" data-icon="施">施</button><button class="icon-option" data-icon="雾">雾</button></div></div></div>
-      <div class="form-item"><label class="fn-label required">标记颜色</label><div class="form-control"><div class="color-options" id="colorOptions"><span class="color-option active" data-color="#f05b54" style="background:#f05b54"></span><span class="color-option" data-color="#ff9904" style="background:#ff9904"></span><span class="color-option" data-color="#8f5720" style="background:#8f5720"></span><span class="color-option" data-color="#532fe6" style="background:#532fe6"></span><span class="color-option" data-color="#4788ec" style="background:#4788ec"></span><span class="color-option" data-color="#14aa65" style="background:#14aa65"></span><span class="color-option" data-color="#4e6276" style="background:#4e6276"></span></div></div></div>
-      <div class="form-item"><label class="fn-label required">默认提醒</label><div class="form-control"><textarea class="fn-textarea" id="typeReminderInput" maxlength="50" placeholder="司机收到的提醒内容"></textarea><div class="required-tip" id="typeReminderTip">请输入默认提醒内容</div></div></div>
-      <div class="form-item"><label class="fn-label required">提前距离</label><div class="form-control"><div class="input-unit"><input class="fn-input" type="number" min="100" max="5000" step="100" value="500" id="typeDistanceInput"><span>米</span></div><div class="input-help">添加风险点时默认带入，可单独修改</div></div></div>
+    <div class="settings-section">
+      <div class="settings-section-title">车线设置</div>
+      <div class="settings-section-body">
+        <div class="setting-item"><div class="setting-label">车线编号设置</div><div class="setting-control"><label><input type="radio" name="lineNo"> 人工输入</label><label><input type="radio" name="lineNo" checked> 自定义格式</label><span class="setting-link">规则设置</span></div></div>
+        <div class="setting-item"><div class="setting-label">车线类型</div><div class="setting-control"><input class="fn-input" placeholder="输入名称，点击加号"><span class="setting-link">＋</span></div></div>
+        <div class="setting-item"><div class="setting-label">默认车线类型</div><div class="setting-control"><select class="fn-select"><option>干线线路</option></select></div></div>
+        <div class="setting-item"><div class="setting-label">干线线路可选节点类型</div><div class="setting-control"><select class="fn-select"><option>高德地址</option></select></div></div>
+        <div class="setting-item"><div class="setting-label">新增车线字段</div><div class="setting-control"><input class="fn-input" value="节点类型,节点名称,节点地址"></div></div>
+        <div class="setting-item"><div class="setting-label">提货线路可选节点类型</div><div class="setting-control"><select class="fn-select"><option>全部</option></select></div></div>
+        <div class="setting-item"><div class="setting-label">送货线路可选节点类型</div><div class="setting-control"><select class="fn-select"><option>全部</option></select></div></div>
+        <div class="setting-item"><div class="setting-label">创建车线时使用默认组织</div><div class="setting-control"><select class="fn-select"><option>全集团</option></select></div></div>
+        <div class="setting-item"><div class="setting-label">风险点类型显示设置</div><div class="setting-control"><div class="multi-select" id="riskTypeVisibilitySelect"><div class="multi-select-trigger" id="visibilityTrigger">全部</div><div class="multi-select-menu"><label class="multi-select-option all"><input type="checkbox" id="visibilityAll" checked>全部</label><div id="visibilityOptions"></div></div></div><div class="setting-help">控制添加风险标注时下拉可选的类型</div></div></div>
+      </div>
     </div>
-    <div class="fn-dialog-footer"><button class="fn-btn fn-btn--default" data-close="editTypeDialog">取消</button><button class="fn-btn fn-btn--primary" id="saveTypeBtn">确定</button></div>
+    <div class="settings-section">
+      <div class="settings-section-title">车辆设置</div>
+      <div class="settings-section-body">
+        <div class="setting-item"><div class="setting-label">新增车辆字段设置</div><div class="setting-control"><input class="fn-input" value="别名,车型,车长,付款方式"></div></div>
+        <div class="setting-item"><div class="setting-label">开启车牌号规范性校验</div><div class="setting-control"><select class="fn-select"><option>-请选择-</option></select></div></div>
+        <div class="setting-item"><div class="setting-label">车型</div><div class="setting-control"><input class="fn-input" placeholder="输入名称，点击加号"><span class="setting-link">＋</span></div></div>
+        <div class="setting-item"><div class="setting-label">车长</div><div class="setting-control"><input class="fn-input" placeholder="输入名称，点击加号"><span class="setting-link">＋</span></div></div>
+      </div>
+    </div>
   </div>
-</div>
+</section>
+
 
 <div class="dialog-mask" id="riskListDialog">
   <div class="fn-dialog">
@@ -344,17 +383,19 @@ button,input,select,textarea{font-family:inherit}
 <div class="toast-wrap" id="toastWrap"></div>
 <script>
 const riskTypes=[
-  {id:'type-crossroad',name:'风险路口',icon:'╋',color:'#f05b54',reminder:'前方风险路口，请减速观察，谨慎通行。',distance:500,builtin:true,markType:'point'},
-  {id:'type-downhill',name:'风险长下坡',icon:'↘',color:'#ff9904',reminder:'前方长下坡，请切换低速挡，严禁空挡滑行。',distance:800,builtin:true,markType:'point'},
-  {id:'type-curve',name:'风险弯道',icon:'↪',color:'#4788ec',reminder:'前方急弯，请提前减速，谨慎驾驶。',distance:500,builtin:true,markType:'point'},
-  {id:'type-segment',name:'风险路段',icon:'!',color:'#8f5720',reminder:'前方风险路段，请减速慢行，注意保持安全距离。',distance:1000,builtin:true,markType:'segment'}
+  {id:'type-crossroad',name:'风险路口',icon:'╋',color:'#f05b54',reminder:'前方风险路口，请减速观察，谨慎通行。',distance:500,markType:'point',visible:true,required:true},
+  {id:'type-downhill',name:'风险长下坡',icon:'↘',color:'#ff9904',reminder:'前方长下坡，请切换低速挡，严禁空挡滑行。',distance:800,markType:'point',visible:true,required:true},
+  {id:'type-curve',name:'风险弯道',icon:'↪',color:'#4788ec',reminder:'前方急弯，请提前减速，谨慎驾驶。',distance:500,markType:'point',visible:true,required:true},
+  {id:'type-segment',name:'风险路段',icon:'!',color:'#8f5720',reminder:'前方风险路段，请减速慢行，注意保持安全距离。',distance:1000,markType:'segment',visible:true,required:true},
+  {id:'type-gas-station',name:'加油站',icon:'油',color:'#14aa65',reminder:'前方有加油站，请根据需要安排加油。',distance:500,markType:'point',visible:true,required:false},
+  {id:'type-rest-area',name:'休息区',icon:'休',color:'#532fe6',reminder:'前方有休息区，请注意休息，谨慎驾驶。',distance:500,markType:'point',visible:true,required:false}
 ];
 let risks=[
   {id:'risk-1',markType:'point',typeId:'type-curve',name:'风险弯道',icon:'↪',color:'#4788ec',location:'大广高速 G45 开封段 K1723+500',reminder:'前方急弯，请提前减速，谨慎驾驶。',distance:500,left:63.1,top:34.7},
   {id:'risk-2',markType:'point',typeId:'type-downhill',name:'风险长下坡',icon:'↘',color:'#ff9904',location:'大广高速 G45 开封段 K1731+200',reminder:'前方长下坡，请切换低速挡，严禁空挡滑行。',distance:800,left:54.7,top:67.5},
   {id:'risk-3',markType:'segment',typeId:'type-segment',name:'风险路段',icon:'!',color:'#8f5720',location:'大广高速 G45 开封段 K1716～K1718',reminder:'前方风险路段，请减速慢行，注意保持安全距离。',distance:1000,left:67.2,top:21}
 ];
-let selectedRiskId='risk-1';
+let selectedRiskId=null;
 let currentMode='';
 let pendingPreset=null;
 let segmentStart=null;
@@ -364,10 +405,10 @@ let selectedColor='#f05b54';
 let selectedRiskColor='#4788ec';
 let zoomLevel=1;
 let previewTimer=null;
+let moreTypeDraft=null;
 
 const $=id=>document.getElementById(id);
 const mapStage=$('mapStage');
-const configPanel=$('configPanel');
 
 function getType(typeId){return riskTypes.find(item=>item.id===typeId)||riskTypes[0]}
 function showToast(title,text,warning=false){
@@ -383,18 +424,24 @@ function closeDialog(id){$(id).classList.remove('show')}
 document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',()=>closeDialog(el.dataset.close)));
 document.querySelectorAll('.dialog-mask').forEach(mask=>mask.addEventListener('click',e=>{if(e.target===mask)mask.classList.remove('show')}));
 
-function renderTypeSelect(){
-  const select=$('riskTypeSelect');
-  if(select)select.innerHTML=riskTypes.map(type=>`<option value="${type.id}">${type.name}</option>`).join('');
+function renderRiskTypeControls(){
+  const quickTypes=riskTypes.filter(type=>type.required);
+  const moreTypes=riskTypes.filter(type=>type.visible&&!type.required);
+  $('quickRiskButtons').innerHTML=quickTypes.map(type=>`<button class="tool-btn risk-add-btn" data-start-risk="${type.id}"><span class="tool-symbol">${type.icon}</span>添加${type.name}</button>`).join('');
+  $('moreTypesBtn').classList.toggle('hidden',!moreTypes.length);
+  $('moreRiskTypeSelect').innerHTML=moreTypes.map(type=>`<option value="${type.id}">${type.name}</option>`).join('');
+  if(moreTypes.length)updateMoreTypeInfo();
 }
-function renderTypeTable(filter=''){
-  const rows=riskTypes.filter(type=>type.name.includes(filter));
-  $('typeTableBody').innerHTML=rows.map(type=>`<tr>
-    <td><div class="type-cell"><span class="type-mini" style="background:${type.color}">${type.icon}</span>${type.name}</div></td>
-    <td title="${type.reminder}">${type.reminder}</td><td>${type.distance}米</td><td><span class="status-tag">启用</span></td>
-    <td><a data-edit-type="${type.id}">编辑</a>${type.builtin?'':`<a data-delete-type="${type.id}">删除</a>`}</td></tr>`).join('')||'<tr><td colspan="5" style="color:#999;height:80px">暂无匹配的风险类型</td></tr>';
-  document.querySelectorAll('[data-edit-type]').forEach(el=>el.addEventListener('click',()=>openTypeEditor(el.dataset.editType)));
-  document.querySelectorAll('[data-delete-type]').forEach(el=>el.addEventListener('click',()=>deleteType(el.dataset.deleteType)));
+function renderVisibilityOptions(){
+  $('visibilityOptions').innerHTML=riskTypes.map(type=>`<label class="multi-select-option"><input type="checkbox" data-visibility-type="${type.id}" ${type.visible?'checked':''} ${type.required?'disabled':''}>${type.name}${type.required?'（必选）':''}</label>`).join('');
+  syncVisibilityControl();
+}
+function syncVisibilityControl(){
+  const visibleTypes=riskTypes.filter(type=>type.visible);
+  document.querySelectorAll('[data-visibility-type]').forEach(check=>{const type=getType(check.dataset.visibilityType);check.checked=type.required||type.visible});
+  $('visibilityAll').checked=visibleTypes.length===riskTypes.length;
+  const optionalVisible=visibleTypes.filter(type=>!type.required);
+  $('visibilityTrigger').textContent=optionalVisible.length?`基础4类、${optionalVisible.map(type=>type.name).join('、')}`:'基础4类';
 }
 function renderRiskList(){
   $('riskListBody').innerHTML=risks.map(risk=>`<tr><td>${risk.markType==='point'?'风险点':'风险路段'}</td><td><div class="type-cell"><span class="type-mini" style="background:${risk.color}">${risk.icon}</span>${risk.name}</div></td><td title="${risk.location}">${risk.location}</td><td>${risk.distance}米</td><td>设备 + App</td><td><a data-locate-risk="${risk.id}">定位</a></td></tr>`).join('');
@@ -408,60 +455,54 @@ function selectRisk(id){
   const risk=risks.find(item=>item.id===id);
   if(!risk)return;
   selectedRiskId=id;
-  configPanel.classList.remove('collapsed');
   document.querySelectorAll('.risk-marker,.segment-overlay').forEach(el=>el.classList.toggle('selected',el.dataset.id===id));
-  $('panelTitle').textContent=risk.markType==='point'?'风险点配置':'风险路段配置';
-  $('markType').value=risk.markType;
-  $('riskName').value=risk.name||getType(risk.typeId).name;
-  selectedRiskColor=risk.color||getType(risk.typeId).color;
-  syncRiskStyleOptions();
-  $('riskLocation').value=risk.location;
-  $('reminderText').value=risk.reminder;
-  $('triggerDistance').value=risk.distance;
-  updateRuleText();
-  $('deleteRiskBtn').style.display='inline-flex';
+  const currentType=getType(risk.typeId);
+  if(currentType.required){showToast('固定风险规则',`“${risk.name}”的提醒内容和触发规则按系统固定配置执行，不支持在此调整`);return}
+  const selectableTypes=riskTypes.filter(type=>type.visible&&!type.required);
+  if(!currentType.visible)selectableTypes.push(currentType);
+  $('moreRiskTypeSelect').innerHTML=selectableTypes.map(type=>`<option value="${type.id}">${type.name}${type.visible?'':'（已隐藏）'}</option>`).join('');
+  $('moreRiskTypeSelect').value=risk.typeId;
+  $('morePanelTitle').textContent='编辑扩展风险提醒';
+  $('moreMarkTypeText').textContent=risk.markType==='point'?'风险点':'风险路段';
+  $('moreReminderText').value=risk.reminder;
+  $('moreTriggerDistance').value=risk.distance;
+  $('moreRuleDistance').textContent=`${risk.distance} 米`;
+  $('moreTypeTip').textContent=`风险位置：${risk.location}`;
+  $('confirmMoreType').textContent='保存';
+  $('deleteMoreRiskBtn').classList.remove('hidden');
+  $('moreTypePanel').classList.add('show');
 }
-function syncRiskStyleOptions(){
-  document.querySelectorAll('[data-risk-color]').forEach(el=>el.classList.toggle('active',el.dataset.riskColor===selectedRiskColor));
-}
-function updateTypePreview(){}
-function updateRuleText(){
-  const distance=Number($('triggerDistance').value)||0;
-  $('ruleDistance').textContent=`${distance} 米`;
-}
-function setMode(mode,preset=null){
+function setMode(mode,type=null){
   currentMode=mode;
-  pendingPreset=preset;
+  pendingPreset=type;
   segmentStart=null;
-  document.querySelectorAll('.risk-add-btn').forEach(el=>el.classList.toggle('active',preset&&el.id===preset.buttonId));
+  document.querySelectorAll('[data-start-risk]').forEach(el=>el.classList.toggle('active',!!mode&&el.dataset.startRisk===type?.id));
   mapStage.classList.toggle('mode-point',mode==='point');
   mapStage.classList.toggle('mode-segment',mode==='segment');
   $('mapInstruction').classList.toggle('show',!!mode);
   $('modeBadge').classList.toggle('show',!!mode);
   if(mode==='point'){
-    $('mapInstruction').textContent=`请在线路上单击，添加${preset?.name||'自定义风险点'}`;
-    $('modeBadge').textContent=`${preset?.name||'自定义风险点'}标注中 · 按 Esc 取消`;
-    $('toolbarTipText').textContent='点击标准线路上的位置后，在右侧完善提醒内容';
+    $('mapInstruction').textContent=`请在线路上单击，添加${type.name}`;
+    $('modeBadge').textContent=`${type.name}标注中 · 按 Esc 取消`;
+    $('toolbarTipText').textContent='提醒设置已完成，请在线路上标注位置';
   }else if(mode==='segment'){
-    $('mapInstruction').textContent='请在线路上依次点击风险路段的起点和终点';
-    $('modeBadge').textContent='风险路段标注中 · 按 Esc 取消';
+    $('mapInstruction').textContent=`请在线路上依次点击${type.name}的起点和终点`;
+    $('modeBadge').textContent=`${type.name}标注中 · 按 Esc 取消`;
     $('toolbarTipText').textContent='先点击风险路段起点，再点击终点完成标注';
   }else{
-    $('toolbarTipText').textContent='选择风险类型后，在标准线路上标注位置';
+    $('toolbarTipText').textContent='基础4类点击后直接标注；扩展类型从“更多”中配置添加';
   }
 }
 function createNewRisk(markType,left,top){
-  const type=pendingPreset?.typeId?getType(pendingPreset.typeId):riskTypes[0];
-  const isCustom=pendingPreset?.custom;
+  const type=pendingPreset;
+  if(!type)return;
   const id=`risk-${Date.now()}`;
-  const risk={id,markType,typeId:isCustom?'custom':type.id,name:isCustom?'自定义风险点':type.name,icon:isCustom?'!':type.icon,color:isCustom?'#532fe6':type.color,location:markType==='point'?'地图选点位置（可修改）':'地图选取路段（可修改）',reminder:isCustom?'前方存在风险，请减速慢行，谨慎驾驶。':type.reminder,distance:isCustom?500:type.distance,left,top,isNew:true};
+  const risk={id,markType:type.markType,typeId:type.id,name:type.name,icon:type.icon,color:type.color,location:markType==='point'?'地图选点位置（可修改）':'地图选取路段（可修改）',reminder:moreTypeDraft?.reminder||type.reminder,distance:moreTypeDraft?.distance||type.distance,left,top,isNew:false};
   risks.push(risk);
   addRiskElement(risk);
   updateRiskCounts();
-  selectRisk(id);
-  $('deleteRiskBtn').style.display='inline-flex';
-  setMode('');
-  showToast('标注成功','请在右侧完成风险提醒配置');
+  setMode('');moreTypeDraft=null;selectedRiskId=id;
+  showToast('添加成功',`“${risk.name}”风险提醒已保存`)
 }
 function addRiskElement(risk){
   if(risk.markType==='point'){
@@ -484,21 +525,54 @@ function refreshRiskElement(risk){
   else el.style.background=risk.color;
 }
 
-const startPreset=(buttonId,typeId,mode='point',custom=false)=>{
-  if(currentMode===mode&&pendingPreset?.buttonId===buttonId){setMode('');return}
-  const type=custom?{name:'自定义风险点'}:getType(typeId);
-  setMode(mode,{buttonId,typeId,name:type.name,custom});
-};
-$('addCrossroadBtn').addEventListener('click',()=>startPreset('addCrossroadBtn','type-crossroad'));
-$('addDownhillBtn').addEventListener('click',()=>startPreset('addDownhillBtn','type-downhill'));
-$('addCurveBtn').addEventListener('click',()=>startPreset('addCurveBtn','type-curve'));
-$('addSegmentBtn').addEventListener('click',()=>startPreset('addSegmentBtn','type-segment','segment'));
-$('addCustomBtn').addEventListener('click',()=>startPreset('addCustomBtn','custom','point',true));
+function openNewRiskPanel(typeIds,selectedTypeId){
+  selectedRiskId=null;
+  const types=typeIds.map(getType);
+  $('moreRiskTypeSelect').innerHTML=types.map(type=>`<option value="${type.id}">${type.name}</option>`).join('');
+  $('moreRiskTypeSelect').value=selectedTypeId||types[0].id;
+  $('morePanelTitle').textContent='新增风险提醒';
+  $('confirmMoreType').textContent='添加';
+  $('deleteMoreRiskBtn').classList.add('hidden');
+  $('moreTypePanel').classList.add('show');
+  updateMoreTypeInfo(true);
+}
+$('quickRiskButtons').addEventListener('click',e=>{
+  const button=e.target.closest('[data-start-risk]');if(!button)return;
+  const type=getType(button.dataset.startRisk);
+  moreTypeDraft=null;
+  if(currentMode&&pendingPreset?.id===type.id){setMode('');return}
+  setMode(type.markType,type);
+});
+function updateMoreTypeInfo(resetReminder=true){
+  const type=getType($('moreRiskTypeSelect').value);
+  $('moreMarkTypeText').textContent=type.markType==='point'?'风险点':'风险路段';
+  if(resetReminder){$('moreReminderText').value=type.reminder;$('moreTriggerDistance').value=type.distance}
+  $('moreRuleDistance').textContent=`${Number($('moreTriggerDistance').value)||0} 米`;
+  $('moreTypeTip').textContent=type.markType==='point'?'选择后点击“添加”，再在线路上点击一次完成风险点标注。':'选择后点击“添加”，再在线路上依次点击起点和终点完成风险路段标注。';
+}
+function closeMoreTypePanel(){$('moreTypePanel').classList.remove('show')}
+$('moreTypesBtn').addEventListener('click',()=>{const ids=riskTypes.filter(type=>type.visible&&!type.required).map(type=>type.id);openNewRiskPanel(ids,ids[0])});
+$('moreRiskTypeSelect').addEventListener('change',()=>{
+  const risk=risks.find(item=>item.id===selectedRiskId);const type=getType($('moreRiskTypeSelect').value);
+  if(risk&&type.markType!==risk.markType){$('moreRiskTypeSelect').value=risk.typeId;showToast('标注方式不同',`“${type.name}”需要按${type.markType==='point'?'点':'段'}重新标注`,true);return}
+  updateMoreTypeInfo(true);
+});
+$('moreTriggerDistance').addEventListener('input',()=>updateMoreTypeInfo(false));
+$('closeMoreTypes').addEventListener('click',closeMoreTypePanel);
+$('cancelMoreTypes').addEventListener('click',closeMoreTypePanel);
+$('confirmMoreType').addEventListener('click',()=>{
+  const type=getType($('moreRiskTypeSelect').value);const reminder=$('moreReminderText').value.trim();const distance=Number($('moreTriggerDistance').value);
+  if(!reminder){showToast('请填写提醒内容','提醒内容不能为空',true);return}
+  if(distance<100||distance>5000){showToast('触发距离不正确','请输入 100～5000 米',true);return}
+  const risk=risks.find(item=>item.id===selectedRiskId);
+  if(risk){risk.typeId=type.id;risk.name=type.name;risk.icon=type.icon;risk.color=type.color;risk.reminder=reminder;risk.distance=distance;refreshRiskElement(risk);renderRiskList();closeMoreTypePanel();showToast('保存成功','风险提醒配置已保存');return}
+  moreTypeDraft={typeId:type.id,reminder,distance};closeMoreTypePanel();setMode(type.markType,type);
+});
+$('deleteMoreRiskBtn').addEventListener('click',()=>{
+  const risk=risks.find(item=>item.id===selectedRiskId);if(!risk)return;
+  document.querySelector(`[data-id="${risk.id}"]`)?.remove();risks=risks.filter(item=>item.id!==risk.id);selectedRiskId=null;closeMoreTypePanel();updateRiskCounts();renderRiskList();showToast('已删除',`已删除“${risk.name}”风险提醒`,true);
+});
 $('listBtn').addEventListener('click',()=>{renderRiskList();openDialog('riskListDialog')});
-document.querySelectorAll('[data-risk-color]').forEach(el=>el.addEventListener('click',()=>{selectedRiskColor=el.dataset.riskColor;syncRiskStyleOptions()}));
-$('triggerDistance').addEventListener('input',updateRuleText);
-$('closePanel').addEventListener('click',()=>configPanel.classList.add('collapsed'));
-$('cancelRiskBtn').addEventListener('click',()=>{if(selectedRiskId)selectRisk(selectedRiskId);else configPanel.classList.add('collapsed')});
 
 mapStage.addEventListener('click',e=>{
   if(!currentMode)return;
@@ -513,54 +587,25 @@ mapStage.addEventListener('click',e=>{
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMode('');document.querySelectorAll('.dialog-mask.show').forEach(el=>el.classList.remove('show'))}});
 
-$('saveRiskBtn').addEventListener('click',()=>{
-  const distance=Number($('triggerDistance').value);
-  const riskName=$('riskName').value.trim();
-  if(!riskName){$('riskNameTip').classList.add('show');return}else $('riskNameTip').classList.remove('show');
-  if(!$('riskLocation').value.trim()){$('locationTip').classList.add('show');return}else $('locationTip').classList.remove('show');
-  if(distance<100||distance>5000){$('distanceTip').classList.add('show');return}else $('distanceTip').classList.remove('show');
-  const risk=risks.find(item=>item.id===selectedRiskId);
-  if(!risk)return;
-  risk.markType=$('markType').value;risk.name=riskName;risk.color=selectedRiskColor;risk.location=$('riskLocation').value.trim();risk.reminder=$('reminderText').value.trim();risk.distance=distance;risk.isNew=false;
-  refreshRiskElement(risk);renderRiskList();
-  showToast('保存成功','风险提醒配置已保存，将在司机每次经过时触发');
-});
-$('deleteRiskBtn').addEventListener('click',()=>{
-  const risk=risks.find(item=>item.id===selectedRiskId);if(!risk)return;
-  const el=document.querySelector(`[data-id="${risk.id}"]`);if(el)el.remove();
-  risks=risks.filter(item=>item.id!==selectedRiskId);selectedRiskId=null;configPanel.classList.add('collapsed');updateRiskCounts();
-  showToast('已删除',`已删除“${risk.name}”风险提醒`,true);
-});
 $('toolbarSaveBtn').addEventListener('click',()=>showToast('保存成功',`标准线路共配置 ${risks.length} 处风险提醒`));
 
-$('newTypeBtn').addEventListener('click',()=>openTypeEditor());
-$('typeSearch').addEventListener('input',e=>renderTypeTable(e.target.value.trim()));
-function openTypeEditor(typeId=''){
-  editingTypeId=typeId||null;
-  const type=typeId?getType(typeId):null;
-  $('editTypeTitle').textContent=type?'编辑风险类型':'新增风险类型';
-  $('typeNameInput').value=type?type.name:'';
-  $('typeReminderInput').value=type?type.reminder:'';
-  $('typeDistanceInput').value=type?type.distance:500;
-  selectedIcon=type?type.icon:'!';selectedColor=type?type.color:'#f05b54';
-  document.querySelectorAll('.icon-option').forEach(el=>el.classList.toggle('active',el.dataset.icon===selectedIcon));
-  document.querySelectorAll('.color-option').forEach(el=>el.classList.toggle('active',el.dataset.color===selectedColor));
-  $('typeNameTip').classList.remove('show');$('typeReminderTip').classList.remove('show');openDialog('editTypeDialog');
-}
-document.querySelectorAll('.icon-option').forEach(el=>el.addEventListener('click',()=>{selectedIcon=el.dataset.icon;document.querySelectorAll('.icon-option').forEach(item=>item.classList.toggle('active',item===el))}));
-document.querySelectorAll('.color-option').forEach(el=>el.addEventListener('click',()=>{selectedColor=el.dataset.color;document.querySelectorAll('.color-option').forEach(item=>item.classList.toggle('active',item===el))}));
-$('saveTypeBtn').addEventListener('click',()=>{
-  const name=$('typeNameInput').value.trim();const reminder=$('typeReminderInput').value.trim();const distance=Number($('typeDistanceInput').value);
-  $('typeNameTip').classList.toggle('show',!name);$('typeReminderTip').classList.toggle('show',!reminder);if(!name||!reminder)return;
-  if(editingTypeId){const type=getType(editingTypeId);Object.assign(type,{name,icon:selectedIcon,color:selectedColor,reminder,distance})}
-  else riskTypes.push({id:`type-${Date.now()}`,name,icon:selectedIcon,color:selectedColor,reminder,distance,builtin:false});
-  renderTypeTable($('typeSearch').value.trim());renderTypeSelect();
-  closeDialog('editTypeDialog');showToast('保存成功',`风险类型“${name}”已保存`);
+$('visibilityTrigger').addEventListener('click',e=>{e.stopPropagation();$('riskTypeVisibilitySelect').classList.toggle('open')});
+$('riskTypeVisibilitySelect').addEventListener('click',e=>e.stopPropagation());
+$('visibilityAll').addEventListener('change',e=>{
+  riskTypes.forEach(type=>type.visible=type.required||e.target.checked);
+  syncVisibilityControl();renderRiskTypeControls();
 });
-function deleteType(typeId){
-  if(risks.some(r=>r.typeId===typeId)){showToast('无法删除','该类型已被风险提醒使用，请先修改对应风险点',true);return}
-  const type=getType(typeId);riskTypes.splice(riskTypes.findIndex(item=>item.id===typeId),1);renderTypeTable($('typeSearch').value.trim());renderTypeSelect();showToast('已删除',`风险类型“${type.name}”已删除`,true)
-}
+$('visibilityOptions').addEventListener('change',e=>{
+  const check=e.target.closest('[data-visibility-type]');if(!check)return;
+  const type=getType(check.dataset.visibilityType);
+  if(type.required){check.checked=true;return}
+  type.visible=check.checked;
+  syncVisibilityControl();renderRiskTypeControls();
+});
+document.addEventListener('click',()=> $('riskTypeVisibilitySelect').classList.remove('open'));
+$('saveSettingsBtn').addEventListener('click',()=>showToast('保存成功','风险点类型显示设置已保存，线路页面快捷入口已更新'));
+$('settingsNav').addEventListener('click',()=>{$('routeWorkspace').classList.add('hidden');$('systemSettings').classList.remove('hidden');$('routeNav').classList.remove('active');$('settingsNav').classList.add('active')});
+$('routeNav').addEventListener('click',()=>{$('systemSettings').classList.add('hidden');$('routeWorkspace').classList.remove('hidden');$('settingsNav').classList.remove('active');$('routeNav').classList.add('active')});
 
 function bindExistingMapElements(){
   document.querySelectorAll('.risk-marker,.segment-overlay').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();selectRisk(el.dataset.id)}));
@@ -580,7 +625,7 @@ function openPreviewForRisk(risk){const type=getType(risk.typeId);$('deviceRemin
 $('zoomIn').addEventListener('click',e=>{e.stopPropagation();zoomLevel=Math.min(1.25,zoomLevel+.05);$('mapSvg').style.transform=`scale(${zoomLevel})`});
 $('zoomOut').addEventListener('click',e=>{e.stopPropagation();zoomLevel=Math.max(1,zoomLevel-.05);$('mapSvg').style.transform=`scale(${zoomLevel})`});
 
-renderTypeSelect();renderTypeTable();renderRiskList();bindExistingMapElements();selectRisk('risk-1');updateRiskCounts();
+renderVisibilityOptions();renderRiskTypeControls();renderRiskList();bindExistingMapElements();updateRiskCounts();
 </script>
 </body>
 </html>

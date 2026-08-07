@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能调车轻量版 - 批量派车</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-width: 1440px; min-height: 860px; }
+  body {
+    font-family: "Microsoft YaHei", tahoma, arial, sans-serif;
+    font-size: 12px;
+    color: #444;
+    background: #fff;
+  }
+  button, input { font: inherit; }
+  .page { min-height: 100vh; border-top: 5px solid #e8f2f8; background: #fff; }
+  .order-tabs { height: 36px; display: flex; align-items: stretch; border-bottom: 1px solid #3598e8; }
+  .order-tab {
+    width: 98px;
+    display: grid;
+    place-items: center;
+    color: #222;
+    border-right: 1px solid #d5d5d5;
+    border-top: 1px solid #d5d5d5;
+    background: linear-gradient(#fff, #f7f7f7);
+    font-size: 13px;
+  }
+  .order-tab.active { color: #168de1; border: 1px solid #3598e8; border-bottom-color: #fff; margin-bottom: -1px; background: #fff; }
+  .title-row { height: 54px; position: relative; display: flex; align-items: center; border-bottom: 1px solid #3f9de7; }
+  .order-no { display: flex; align-items: center; gap: 14px; color: #f12222; padding-left: 3px; }
+  .order-no strong { font-weight: 400; }
+  .title-checks { display: flex; gap: 15px; margin-left: 32px; color: #333; }
+  .check-label { display: inline-flex; align-items: center; gap: 5px; }
+  .plain-check { width: 13px; height: 13px; margin: 0; accent-color: #0097cf; }
+  .title-center {
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    transform: translateX(-50%);
+    min-width: 176px;
+    padding: 0 10px 6px;
+    text-align: center;
+    border-bottom: 1px solid #333;
+    font-size: 23px;
+    letter-spacing: 11px;
+    color: #333;
+  }
+  .estimated { margin-left: auto; padding-right: 10px; color: #f12222; }
+  .estimated span { margin-left: 16px; color: #168de1; }
+  .section-bar {
+    height: 33px;
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    background: #c7def4;
+    border-bottom: 1px solid #65a9e4;
+    border-top: 1px solid #65a9e4;
+  }
+  .section-name { display: flex; align-items: center; white-space: nowrap; color: #414141; font-size: 13px; }
+  .section-name::before { content: ""; width: 3px; height: 21px; margin-right: 5px; background: #ff9b00; }
+  .section-actions { display: flex; align-items: center; gap: 5px; margin-left: 9px; }
+  .mini-btn {
+    height: 24px;
+    padding: 1px 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid #9dbbcf;
+    border-radius: 3px;
+    color: #3b5e73;
+    background: linear-gradient(#fff, #f5f8fa);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mini-btn:hover { border-color: #168de1; color: #168de1; background: #fff; }
+  .mini-btn.smart { color: #168de1; border-color: #73b8e8; }
+  .mini-icon { color: #168de1; font-size: 13px; }
+  .customer-grid {
+    display: grid;
+    grid-template-columns: 20% 40% 20% 20%;
+    min-height: 69px;
+    border-bottom: 1px solid #5fa8e4;
+  }
+  .customer-cell { min-width: 0; padding: 8px 8px 2px 4px; }
+  .customer-cell.span2 { grid-column: span 2; }
+  .field-row { height: 28px; display: flex; align-items: center; min-width: 0; }
+  .label { flex: 0 0 auto; min-width: 76px; padding-right: 7px; text-align: right; color: #555; letter-spacing: 1px; }
+  .label.red { color: #f12222; }
+  .field {
+    height: 23px;
+    flex: 1;
+    min-width: 0;
+    padding: 2px 5px;
+    border: 0;
+    border-bottom: 1px solid #d5dfe5;
+    color: #168de1;
+    background: transparent;
+    outline: none;
+  }
+  .field::placeholder { color: #c5c9cc; }
+  .field.gray { color: #777; }
+  .field.center { text-align: center; }
+  .field:focus { border-bottom-color: #168de1; background: #eef9ff; }
+  .cell-icon { width: 20px; color: #168de1; text-align: center; }
+  .address-wrap { position: relative; border-bottom: 6px solid #ececec; overflow: hidden; }
+  .address-row {
+    height: 43px;
+    display: grid;
+    grid-template-columns: 38px 445px 155px 215px 235px 190px 85px 1fr;
+    align-items: center;
+    border-bottom: 1px solid #e2e5e7;
+    white-space: nowrap;
+  }
+  .drag { color: #748b9b; text-align: center; font-size: 17px; }
+  .address-main { display: flex; align-items: center; min-width: 0; }
+  .address-badge { width: 20px; height: 20px; margin-right: 5px; display: grid; place-items: center; border: 1px solid; border-radius: 3px; }
+  .address-badge.start { color: #14aa65; }
+  .address-badge.end { color: #f04c4c; }
+  .address-link { margin-right: 9px; color: #168de1; }
+  .address-text { overflow: hidden; text-overflow: ellipsis; color: #168de1; }
+  .thin-field { height: 24px; padding: 2px 4px; border: 0; border-bottom: 1px solid #d8e0e5; color: #168de1; background: transparent; outline: none; }
+  .thin-field::placeholder { color: #c8cccf; }
+  .address-note { color: #c0c4c7; }
+  .distance { text-align: center; color: #168de1; }
+  .route-grid {
+    display: grid;
+    grid-template-columns: 16% 16% 16% 16% 16% 20%;
+    min-height: 82px;
+    padding: 5px 6px 4px;
+    border-bottom: 1px dashed #c7d9e7;
+  }
+  .route-cell { padding: 1px 8px 0 0; }
+  .cargo-row {
+    height: 38px;
+    display: grid;
+    grid-template-columns: 18% 12% 14% 12% 20% 12% 12%;
+    align-items: center;
+    border-bottom: 1px solid #65a9e4;
+  }
+  .cargo-row .field-row { padding-right: 8px; }
+  .income-row {
+    min-height: 116px;
+    display: grid;
+    grid-template-columns: 62px 1.1fr 1fr 1fr 1fr 1.35fr 1.35fr;
+    border-bottom: 1px solid #65a9e4;
+  }
+  .side-title {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #5d7e96;
+    background: #eff8ff;
+    border-right: 1px solid #b6d6eb;
+  }
+  .side-title .side-icon { margin-bottom: 7px; font-size: 18px; }
+  .income-cell { padding: 5px 9px; border-right: 1px dashed #c8d9e4; }
+  .stack-text { line-height: 25px; color: #777; letter-spacing: 4px; }
+  .vehicle-area { position: relative; }
+  .vehicle-form {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    min-height: 112px;
+    padding: 5px 7px 3px;
+    border-bottom: 1px solid #65a9e4;
+  }
+  .vehicle-cell { min-width: 0; padding-right: 10px; }
+  .selected-banner {
+    display: none;
+    height: 30px;
+    padding: 0 10px;
+    align-items: center;
+    color: #4e6276;
+    background: #edf8ff;
+    border-bottom: 1px solid #b8daed;
+  }
+  .selected-banner strong { margin: 0 3px; color: #168de1; }
+  .selected-banner .plates { margin-left: 12px; color: #168de1; }
+  .selected-banner .banner-actions { margin-left: auto; display: flex; gap: 14px; color: #168de1; }
+  .link { color: #168de1; cursor: pointer; }
+  .link:hover { text-decoration: underline; }
+  .expense-row {
+    min-height: 80px;
+    display: grid;
+    grid-template-columns: 62px 1fr 1fr 1fr 1fr 62px 1fr 1fr;
+    border-bottom: 1px solid #65a9e4;
+  }
+  .expense-cell { padding: 5px 8px; border-right: 1px dashed #c8d9e4; }
+  .expense-total { color: #f12222; font-size: 14px; font-weight: 700; }
+  .fee-tabs { height: 39px; display: flex; align-items: flex-end; border-bottom: 1px solid #168de1; }
+  .fee-tab { min-width: 98px; height: 35px; display: grid; place-items: center; border: 1px solid #c9d4da; border-bottom: 0; background: linear-gradient(#fff, #f4f5f5); }
+  .fee-tab.active { color: #168de1; border-color: #168de1; background: #fff; }
+  .operation-grid {
+    min-height: 78px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    padding: 5px 7px;
+    border-bottom: 1px solid #168de1;
+  }
+  .operation-cell { padding-right: 12px; }
+  .bottom-actions { height: 55px; display: flex; justify-content: center; align-items: flex-start; gap: 6px; padding-top: 11px; }
+  .footer-check { display: inline-flex; align-items: center; margin-right: 5px; }
+  .action-btn {
+    height: 28px;
+    padding: 3px 9px;
+    color: #168de1;
+    border: 1px solid #9fc5de;
+    background: linear-gradient(#fff, #f4f9fc);
+    cursor: pointer;
+  }
+  .action-btn:hover { border-color: #168de1; background: #eef9ff; }
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 28, 53, .42);
+  }
+  .modal-mask.open { display: flex; }
+  .fn-dialog {
+    width: min(1120px, calc(100vw - 54px));
+    max-height: calc(100vh - 48px);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #8ca9bb;
+    background: #fff;
+    box-shadow: 0 8px 30px rgba(0,31,60,.24);
+  }
+  .fn-dialog-header { height: 36px; flex: 0 0 36px; padding: 0 12px; display: flex; align-items: center; background: #eaeaea; border-bottom: 1px solid #d3d3d3; font-size: 14px; font-weight: 700; }
+  .dialog-subtitle { margin-left: 12px; color: #80919e; font-size: 11px; font-weight: 400; }
+  .dialog-close { margin-left: auto; color: #7d8991; font-size: 19px; cursor: pointer; }
+  .fn-dialog-body { min-height: 0; padding: 12px 14px; overflow: auto; }
+  .condition-strip { padding: 9px 12px; display: grid; grid-template-columns: 1.15fr .8fr .75fr 1.6fr 1.35fr; gap: 10px; border: 1px solid #c9dce8; background: #f0f6fa; }
+  .condition-item { min-width: 0; display: flex; }
+  .condition-label { color: #82929d; white-space: nowrap; }
+  .condition-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #333; }
+  .result-toolbar { height: 42px; display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #378cbe; }
+  .result-tab { align-self: stretch; padding: 0 17px; display: flex; align-items: center; color: #0097cf; border: 1px solid #378cbe; border-bottom-color: #fff; margin-bottom: -2px; background: #fff; }
+  .result-note { color: #82929d; }
+  .search-box { margin-left: auto; display: flex; align-items: center; }
+  .search-input { width: 190px; height: 24px; padding: 3px 6px; border: 1px solid rgba(34,36,38,.2); outline: none; }
+  .search-input:focus { background: #e2f7ff; border-color: #0097cf; }
+  .search-btn { height: 24px; padding: 2px 9px; color: #0097cf; border: 1px solid #b9ccd7; background: linear-gradient(#fff,#f7f7f7); cursor: pointer; }
+  .table-wrap { margin-top: 10px; border: 1px solid #d3d3d3; overflow: auto; }
+  .fn-table { width: 100%; min-width: 925px; table-layout: fixed; border-collapse: collapse; background: #fff; }
+  .fn-table th { height: 32px; padding: 0 4px; font-weight: 400; text-align: center; border-right: 1px solid #d3d3d3; border-bottom: 1px solid #d3d3d3; background: linear-gradient(#fdfdfd,#ebebeb); }
+  .fn-table td { height: 42px; padding: 0 6px; text-align: center; border-right: 1px solid #ccc; border-bottom: 1px solid #eee; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fn-table tbody tr { cursor: pointer; }
+  .fn-table tbody tr:hover { background: #fffde3; }
+  .fn-table tbody tr.selected { background: #e4f4ff; }
+  .fn-checkbox-v2 { width: 13px; height: 13px; margin: 0; accent-color: #0097cf; cursor: pointer; }
+  .rank { display: inline-grid; place-items: center; width: 20px; height: 20px; color: #fff; background: #9aaebc; border-radius: 2px; }
+  .rank.top { background: #0097cf; }
+  .plate { color: #0097cf; font-weight: 700; }
+  .state { display: inline-flex; align-items: center; gap: 5px; }
+  .state::before { content: ""; width: 8px; height: 8px; border: 2px solid; border-radius: 50%; }
+  .state-green { color: #14aa65; }
+  .state-green::before { background: #35cd04; border-color: #c2efb2; }
+  .state-yellow { color: #e35d00; }
+  .state-yellow::before { background: #ff9904; border-color: #fee1b3; }
+  .score { color: #14aa65; font-weight: 700; }
+  .reason-tag { display: inline-block; padding: 1px 5px; color: #0097cf; border: 1px solid #b8ddec; background: #f0faff; border-radius: 2px; }
+  .risk-tag { display: inline-block; padding: 1px 5px; color: #e35d00; border: 1px solid #f3c48e; background: #fff8ee; border-radius: 2px; }
+  .dialog-tip { margin-top: 8px; color: #82929d; }
+  .dialog-tip::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; border-radius: 50%; background: #0097cf; vertical-align: 2px; }
+  .fn-dialog-footer { min-height: 48px; padding: 7px 12px; display: flex; align-items: center; background: #eaeaea; border-top: 1px solid #d3d3d3; }
+  .selection-summary { color: #4e6276; }
+  .selection-summary strong { margin: 0 3px; color: #0097cf; font-size: 14px; }
+  .dialog-actions { margin-left: auto; display: flex; gap: 7px; }
+  .dialog-btn { height: 28px; padding: 4px 11px; border: 1px solid #b9ccd7; color: #0097cf; background: linear-gradient(#fff,#f7f7f7); cursor: pointer; }
+  .dialog-btn.primary { color: #fff; border: none; background: linear-gradient(270deg,#0cace7,#23c2ff); }
+  .dialog-btn:disabled { cursor: not-allowed; color: #fff; background: #b9dce9; }
+  .toast { position: fixed; top: 55px; left: 50%; z-index: 70; display: none; align-items: center; gap: 7px; padding: 8px 16px; color: #14aa65; border: 1px solid #c2efb2; background: #f0f9eb; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+  .toast.show { display: flex; }
+  .toast::before { content: "✓"; width: 16px; height: 16px; display: grid; place-items: center; color: #fff; background: #14aa65; border-radius: 50%; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="order-tabs">
+    <div class="order-tab active">干线整车</div>
+    <div class="order-tab">提货整车</div>
+    <div class="order-tab">送货整车</div>
+    <div class="order-tab">短驳整车</div>
+  </div>
+
+  <div class="title-row">
+    <div class="order-no"><strong>运单号：</strong><span>kj/csRW260807001</span></div>
+    <div class="title-checks">
+      <label class="check-label"><input class="plain-check" type="checkbox">往返运单</label>
+      <label class="check-label"><input class="plain-check" type="checkbox">返程配货</label>
+      <label class="check-label"><input class="plain-check" type="checkbox">驾驶任务</label>
+    </div>
+    <div class="title-center">创建运单</div>
+    <div class="estimated">预计靠台时间：<span>2026-08-07 14:44:24</span></div>
+  </div>
+
+  <div class="section-bar"><div class="section-name">客户信息</div></div>
+  <div class="customer-grid">
+    <div class="customer-cell">
+      <div class="field-row"><span class="label red">网　点：</span><input class="field" value="跨越测试" readonly></div>
+      <div class="field-row"><span class="label">客户名称：</span><input class="field center" value="滨拓" readonly><span class="cell-icon">▣</span></div>
+    </div>
+    <div class="customer-cell">
+      <div class="field-row"><span class="label red">车线名称：</span><input class="field" placeholder="默认下拉展示20条，不在下拉内时请输入内容检索车线"><span class="cell-icon">⊕</span></div>
+      <div class="field-row"><span class="label">运输计划名称：</span><input class="field" placeholder="请输入发车码运输计划名称"></div>
+    </div>
+    <div class="customer-cell">
+      <div class="field-row"><span class="label">关联订单：</span><input class="field gray" placeholder="请选择"></div>
+      <div class="field-row"><span class="label">项目名称：</span><input class="field center" value="河北承德市承德县" readonly><span class="cell-icon">▣</span></div>
+    </div>
+    <div class="customer-cell"></div>
+  </div>
+
+  <div class="address-wrap">
+    <div class="address-row">
+      <div class="drag">⋮⋮</div>
+      <div class="address-main"><span class="address-badge start">起</span><span class="address-link">高德地址⌄</span><span class="address-text">北京市海淀区金隅智造工场</span></div>
+      <input class="thin-field" placeholder="请输入地址备注">
+      <div class="address-note">地址类型　♙ 1　　- 23</div>
+      <div class="address-note">联系人单位　　↥ 联系人附件　?　◷</div>
+      <div class="address-note">实际发车时间　　⚯</div>
+      <div class="distance">1021</div>
+      <div class="address-note">km　◴　　车线时效　　h</div>
+    </div>
+    <div class="address-row">
+      <div class="drag">⋮⋮</div>
+      <div class="address-main"><span class="address-badge end">终</span><span class="address-link">高德地址⌄</span><span class="address-text">南京市浦口区南京洛普股份有限公司(新科二路)</span></div>
+      <input class="thin-field" placeholder="请输入地址备注">
+      <div class="address-note">地址类型　♙ 2　　- 434</div>
+      <div class="address-note">联系人单位　　↥ 联系人附件　?　◷</div>
+      <div class="address-note">实际到达时间　　▤</div>
+      <div></div>
+      <input class="thin-field" placeholder="请输入备注">
+    </div>
+  </div>
+
+  <div class="route-grid">
+    <div class="route-cell"><div class="field-row"><span class="label">车线编号：</span><input class="field"></div><div class="field-row"><span class="label">装卸要求：</span><input class="field"></div></div>
+    <div class="route-cell"><div class="field-row"><span class="label">车线类型：</span><input class="field" placeholder="-请选择-"></div><div class="field-row"><span class="label">温度报警：</span><input class="field" placeholder="请输入-80~120"></div></div>
+    <div class="route-cell"><div class="field-row"><span class="label">车线里程：</span><input class="field center" value="1021"></div><div class="field-row"><span class="label">～</span><input class="field" placeholder="请输入-80~120"><span>℃</span></div></div>
+    <div class="route-cell"><div class="field-row"><span class="label">点 位 数：</span><input class="field"></div></div>
+    <div class="route-cell"></div>
+    <div class="route-cell"><div class="field-row"><span class="label">到达备注：</span><input class="field"></div></div>
+  </div>
+
+  <div class="cargo-row">
+    <div class="field-row"><span class="cell-icon">⊞</span><span class="label">货物名称：</span><input class="field" placeholder="-请选择-"></div>
+    <div class="field-row"><span class="label">包装类型代码：</span><input class="field"></div>
+    <div class="field-row"><span class="label">包装规格：</span><input class="field"></div>
+    <label class="check-label"><input class="plain-check" type="checkbox">包装服务</label>
+    <div class="field-row"><span class="label">单件体积：</span><input class="field"><span>包</span></div>
+    <div class="field-row"><span class="label">包　装：</span><input class="field"></div>
+    <div class="field-row"><span class="label">体积(方)：</span><input class="field" placeholder="长*宽*高*件数(米)"></div>
+  </div>
+
+  <div class="income-row">
+    <div class="side-title"><span class="side-icon">♙</span><span>收入运费</span></div>
+    <div class="income-cell"><div class="field-row"><span class="label">计税方式：</span><input class="field" value="合计运费含税"></div><div class="stack-text">自定义<br>应收3：<br>自定义应收15：</div></div>
+    <div class="income-cell"><div class="stack-text">时效激励款：<br>自定义应收2：<br>自定义应收13：</div></div>
+    <div class="income-cell"><div class="stack-text">时效激励补贴：<br>自定义应收1：</div></div>
+    <div class="income-cell"><div class="stack-text">自定义费用4：<br>任务应收费自定义：</div></div>
+    <div class="income-cell"></div>
+    <div class="income-cell"></div>
+  </div>
+
+  <div class="vehicle-area">
+    <div class="section-bar">
+      <div class="section-name">运力信息</div>
+      <div class="section-actions">
+        <button class="mini-btn" type="button"><span class="mini-icon">⌁</span>批量派车</button>
+        <button class="mini-btn smart" id="smartDispatchButton" type="button"><span class="mini-icon">◇</span>智能调车</button>
+      </div>
+    </div>
+    <div class="selected-banner" id="selectedBanner">
+      已通过智能调车选择<strong id="mainSelectedCount">0</strong>辆车
+      <span class="plates" id="selectedPlates"></span>
+      <div class="banner-actions"><span class="link" id="reselectButton">重新选择</span><span class="link" id="clearButton">清空</span></div>
+    </div>
+    <div class="vehicle-form">
+      <div class="vehicle-cell"><div class="field-row"><span class="label">调度方式：</span><input class="field" placeholder="-请选择-"></div><div class="field-row"><span class="label">车 牌 号：</span><input class="field" id="plateField" placeholder="请选择"><span class="cell-icon">⊕</span></div><div class="field-row"><span class="label">实际车型：</span><input class="field"></div></div>
+      <div class="vehicle-cell"><div class="field-row"><span class="label">承 运 商：</span><input class="field" placeholder="-请选择-"></div><div class="field-row"><span class="label">挂车牌号：</span><input class="field" placeholder="-请选择-"><span class="cell-icon">⊕</span></div><div class="field-row"><span class="label">实际车长：</span><input class="field"></div></div>
+      <div class="vehicle-cell"><div class="field-row"><span class="label">合同名称：</span><input class="field"></div><div class="field-row"><span class="label">铅 封 号：</span><input class="field"></div><div class="field-row"><span class="label">主驾司机：</span><input class="field" id="driverField"><span class="cell-icon">⊕</span></div></div>
+      <div class="vehicle-cell"><div class="field-row"><span class="label">合同主体：</span><input class="field"></div><div class="field-row"><span class="label">票据要求：</span><input class="field center" value="不开票"></div><div class="field-row"><span class="label">司机手机号：</span><input class="field"></div></div>
+      <div class="vehicle-cell"><div class="field-row"><span class="label">合同账期：</span><input class="field"></div><div class="field-row"><span class="label">GPS 编号：</span><input class="field" placeholder="-请选择-"></div><div class="field-row"><span class="label">主驾司机身份证：</span><input class="field"></div></div>
+      <div class="vehicle-cell"><div class="field-row"><span class="label">合同到账日期：</span><input class="field"></div><div class="field-row"><span class="label">服 务 商：</span><input class="field" placeholder="-请选择-"></div></div>
+    </div>
+  </div>
+
+  <div class="expense-row">
+    <div class="side-title"><span class="side-icon">↻</span><span>支出运费</span><span class="expense-total">201</span></div>
+    <div class="expense-cell"><div class="field-row"><span class="label">运 输 费：</span><input class="field"></div><div class="field-row"><span class="label">计税方式：</span><input class="field" value="合计运费不含税"></div></div>
+    <div class="expense-cell"><div class="field-row"><span class="label">点 位 费：</span><input class="field center" value="200.00"></div></div>
+    <div class="expense-cell"><div class="field-row"><span class="label">上 楼 费：</span><input class="field"></div></div>
+    <div class="expense-cell"><div class="field-row"><span class="label">装 卸 费：</span><input class="field center" value="1.00"></div></div>
+    <div class="side-title"><span class="side-icon">▣</span><span>付款方式</span></div>
+    <div class="expense-cell"><div class="field-row"><span class="label">到　付：</span><input class="field center" value="201"></div><div class="field-row"><span class="label">信 息 费：</span><input class="field"></div></div>
+    <div class="expense-cell"><div class="field-row"><span class="label">回　付：</span><input class="field"></div><div class="field-row"><span class="label">应付分摊方式：</span><input class="field" placeholder="-请选择-"></div></div>
+  </div>
+
+  <div class="fee-tabs">
+    <div class="fee-tab active">运行情况</div><div class="fee-tab">▣ 油费</div><div class="fee-tab">▣ 尿素费</div><div class="fee-tab">▣ 路桥费</div><div class="fee-tab">♙ 其他费</div><div class="fee-tab">客户考核</div><div class="fee-tab">运力考核</div>
+  </div>
+  <div class="operation-grid">
+    <div class="operation-cell"><div class="field-row"><span class="label">车货总重：</span><input class="field"></div><div class="field-row"><span class="label">到达公里数：</span><input class="field"></div></div>
+    <div class="operation-cell"><div class="field-row"><span class="label">指派承运商时间：</span><input class="field"></div><div class="field-row"><span class="label">实际里程：</span><input class="field"></div></div>
+    <div class="operation-cell"><div class="field-row"><span class="label">承运商受理时间：</span><input class="field"></div><div class="field-row"><span class="label">实际油耗：</span><input class="field"><span>升</span></div></div>
+    <div class="operation-cell"><div class="field-row"><span class="label">装车单号：</span><input class="field"></div><div class="field-row"><span class="label">油耗标准：</span><input class="field"><span>升/百公里</span></div></div>
+    <div class="operation-cell"><div class="field-row"><span class="label">卸车净重：</span><input class="field"><span>吨</span></div><div class="field-row"><span class="label">理论油耗：</span><input class="field"><span>升</span></div></div>
+    <div class="operation-cell"><div class="field-row"><span class="label">卸车单号：</span><input class="field"></div><div class="field-row"><span class="label">平均标准电耗：</span><input class="field"><span>千瓦/百公里</span></div></div>
+  </div>
+
+  <div class="bottom-actions">
+    <label class="footer-check"><input class="plain-check" type="checkbox">购买货物安全管理保障服务</label>
+    <button class="action-btn">➤ 光标路径</button><button class="action-btn">☷ 运单配置</button><button class="action-btn">▣ 保存并找车</button><button class="action-btn">⊞ 保存并新增(F4)</button><button class="action-btn">▱ 保存并打印(F7)</button><button class="action-btn">▣ 保存(F9)</button>
+  </div>
+</div>
+
+<div class="modal-mask" id="modalMask">
+  <div class="fn-dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <div class="fn-dialog-header"><span id="dialogTitle">智能调车</span><span class="dialog-subtitle">基于当前运单填写内容展示已有推荐结果</span><span class="dialog-close" id="dialogClose">×</span></div>
+    <div class="fn-dialog-body">
+      <div class="condition-strip">
+        <div class="condition-item"><span class="condition-label">线路：</span><span class="condition-value">北京海淀 → 南京浦口</span></div>
+        <div class="condition-item"><span class="condition-label">客户：</span><span class="condition-value">滨拓</span></div>
+        <div class="condition-item"><span class="condition-label">项目：</span><span class="condition-value">河北承德市承德县</span></div>
+        <div class="condition-item"><span class="condition-label">装货地：</span><span class="condition-value">北京市海淀区金隅智造工场</span></div>
+        <div class="condition-item"><span class="condition-label">预计发车：</span><span class="condition-value">2026-08-07 14:44</span></div>
+      </div>
+      <div class="result-toolbar">
+        <div class="result-tab">推荐车辆（6）</div><span class="result-note">沿用前置推荐结果，支持多选，单次最多20辆</span>
+        <div class="search-box"><input class="search-input" id="searchInput" placeholder="车牌号 / 司机"><button class="search-btn" id="searchButton">查询</button></div>
+      </div>
+      <div class="table-wrap">
+        <table class="fn-table">
+          <colgroup><col style="width:38px"><col style="width:48px"><col style="width:105px"><col style="width:100px"><col style="width:85px"><col style="width:78px"><col style="width:90px"><col style="width:92px"><col style="width:72px"><col style="width:217px"></colgroup>
+          <thead><tr><th><input type="checkbox" class="fn-checkbox-v2" id="selectAll"></th><th>排名</th><th>车牌号</th><th>车辆状态</th><th>车型</th><th>可载重量</th><th>主驾司机</th><th>预计到达</th><th>评分</th><th>推荐原因</th></tr></thead>
+          <tbody id="vehicleBody"></tbody>
+        </table>
+      </div>
+      <div class="dialog-tip">本弹窗不重新发起推荐；运单条件变化后，需先获取最新推荐结果再选择车辆。</div>
+    </div>
+    <div class="fn-dialog-footer">
+      <div class="selection-summary">已选择<strong id="selectedCount">0</strong>辆车，确认后回填运力信息并进入批量派车</div>
+      <div class="dialog-actions"><button class="dialog-btn" id="cancelButton">取消</button><button class="dialog-btn primary" id="confirmButton" disabled>确定并批量派车</button></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">已回填车辆，将按批量派车处理</div>
+
+<script>
+  const vehicles = [
+    { id: 1, rank: 1, plate: '冀H·12***', status: '空闲', state: 'green', type: '重型半挂', load: '32吨', driver: '王师傅', arrival: '约25分钟', score: '96', reason: '距离近、运力匹配', task: '今日无任务' },
+    { id: 2, rank: 2, plate: '京A·36***', status: '空闲', state: 'green', type: '重型半挂', load: '30吨', driver: '李师傅', arrival: '约32分钟', score: '93', reason: '适装、线路熟悉', task: '今日无任务' },
+    { id: 3, rank: 3, plate: '苏A·58***', status: '即将空闲', state: 'yellow', type: '重型半挂', load: '35吨', driver: '赵师傅', arrival: '约45分钟', score: '89', reason: '运力充足', task: '13:50结束' },
+    { id: 4, rank: 4, plate: '冀H·71***', status: '空闲', state: 'green', type: '重型货车', load: '28吨', driver: '周师傅', arrival: '约48分钟', score: '86', reason: '距离较近', task: '今日无任务' },
+    { id: 5, rank: 5, plate: '京A·83***', status: '在途', state: 'yellow', type: '重型半挂', load: '32吨', driver: '陈师傅', arrival: '约60分钟', score: '82', reason: '返程顺路', task: '存在前序任务' },
+    { id: 6, rank: 6, plate: '苏A·95***', status: '空闲', state: 'green', type: '重型货车', load: '26吨', driver: '孙师傅', arrival: '约66分钟', score: '79', reason: '车型匹配', task: '今日无任务' }
+  ];
+  const modalMask = document.getElementById('modalMask');
+  const vehicleBody = document.getElementById('vehicleBody');
+  const selectedCount = document.getElementById('selectedCount');
+  const mainSelectedCount = document.getElementById('mainSelectedCount');
+  const selectedBanner = document.getElementById('selectedBanner');
+  const selectedPlates = document.getElementById('selectedPlates');
+  const plateField = document.getElementById('plateField');
+  const driverField = document.getElementById('driverField');
+  const confirmButton = document.getElementById('confirmButton');
+  const selectAll = document.getElementById('selectAll');
+  const searchInput = document.getElementById('searchInput');
+  const toast = document.getElementById('toast');
+  let checkedIds = new Set();
+  let confirmedIds = new Set();
+  let visibleVehicles = vehicles;
+
+  function renderVehicles(list = vehicles) {
+    visibleVehicles = list;
+    vehicleBody.innerHTML = list.map(vehicle => `
+      <tr data-id="${vehicle.id}" class="${checkedIds.has(vehicle.id) ? 'selected' : ''}">
+        <td><input type="checkbox" class="fn-checkbox-v2 row-checkbox" data-id="${vehicle.id}" ${checkedIds.has(vehicle.id) ? 'checked' : ''}></td>
+        <td><span class="rank ${vehicle.rank <= 3 ? 'top' : ''}">${vehicle.rank}</span></td>
+        <td><span class="plate">${vehicle.plate}</span></td>
+        <td><span class="state state-${vehicle.state}">${vehicle.status}</span></td>
+        <td>${vehicle.type}</td><td>${vehicle.load}</td><td>${vehicle.driver}</td><td>${vehicle.arrival}</td>
+        <td><span class="score">${vehicle.score}</span></td><td><span class="reason-tag">${vehicle.reason}</span></td>
+      </tr>`).join('');
+    bindRows();
+    syncSelection();
+  }
+  function bindRows() {
+    vehicleBody.querySelectorAll('tr').forEach(row => row.addEventListener('click', event => {
+      const id = Number(row.dataset.id);
+      toggleVehicle(id, event.target.matches('input') ? event.target.checked : !checkedIds.has(id));
+    }));
+  }
+  function toggleVehicle(id, checked) {
+    if (checked) checkedIds.add(id); else checkedIds.delete(id);
+    renderVehicles(visibleVehicles);
+  }
+  function syncSelection() {
+    const count = checkedIds.size;
+    selectedCount.textContent = count;
+    confirmButton.disabled = count === 0;
+    confirmButton.textContent = count ? `确定并批量派车（${count}）` : '确定并批量派车';
+    const visibleIds = visibleVehicles.map(item => item.id);
+    const visibleChecked = visibleIds.filter(id => checkedIds.has(id)).length;
+    selectAll.checked = visibleIds.length > 0 && visibleChecked === visibleIds.length;
+    selectAll.indeterminate = visibleChecked > 0 && visibleChecked < visibleIds.length;
+  }
+  function openDialog() {
+    checkedIds = new Set(confirmedIds);
+    searchInput.value = '';
+    renderVehicles(vehicles);
+    modalMask.classList.add('open');
+  }
+  function closeDialog() { modalMask.classList.remove('open'); }
+  function renderConfirmed() {
+    const selected = vehicles.filter(vehicle => confirmedIds.has(vehicle.id));
+    mainSelectedCount.textContent = selected.length;
+    selectedPlates.textContent = selected.map(vehicle => vehicle.plate).join('、');
+    selectedBanner.style.display = selected.length ? 'flex' : 'none';
+    plateField.value = selected.length ? `已选择${selected.length}辆车` : '';
+    driverField.value = selected.length === 1 ? selected[0].driver : selected.length ? '批量派车' : '';
+  }
+  function filterVehicles() {
+    const keyword = searchInput.value.trim().toLowerCase();
+    renderVehicles(vehicles.filter(vehicle => vehicle.plate.toLowerCase().includes(keyword) || vehicle.driver.toLowerCase().includes(keyword)));
+  }
+  document.getElementById('smartDispatchButton').addEventListener('click', openDialog);
+  document.getElementById('reselectButton').addEventListener('click', openDialog);
+  document.getElementById('clearButton').addEventListener('click', () => { confirmedIds.clear(); renderConfirmed(); });
+  document.getElementById('dialogClose').addEventListener('click', closeDialog);
+  document.getElementById('cancelButton').addEventListener('click', closeDialog);
+  document.getElementById('searchButton').addEventListener('click', filterVehicles);
+  searchInput.addEventListener('keydown', event => { if (event.key === 'Enter') filterVehicles(); });
+  selectAll.addEventListener('change', event => {
+    visibleVehicles.forEach(vehicle => event.target.checked ? checkedIds.add(vehicle.id) : checkedIds.delete(vehicle.id));
+    renderVehicles(visibleVehicles);
+  });
+  confirmButton.addEventListener('click', () => {
+    confirmedIds = new Set(checkedIds);
+    renderConfirmed();
+    closeDialog();
+    toast.textContent = `已回填 ${confirmedIds.size} 辆车，将按批量派车处理`;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2600);
+  });
+  modalMask.addEventListener('click', event => { if (event.target === modalMask) closeDialog(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeDialog(); });
+  renderVehicles();
+</script>
+</body>
+</html>

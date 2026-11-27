@@ -120,6 +120,23 @@
 
   .tip-box{background:#fffbe6;border:1px solid #ffe58f;color:#73531b;padding:6px 12px;margin-bottom:12px;border-radius:2px}
 
+  /* 合并弹窗 */
+  .inline-dialog.combo{width:1100px;max-width:100%}
+  .combo-body{display:flex;gap:0;padding:0;overflow:visible}
+  .combo-left{width:360px;padding:20px;border-right:1px solid #e5e5e5;background:#fafcff;flex-shrink:0}
+  .combo-right{flex:1;padding:20px;background:#fff;min-width:0}
+  .combo-group-h{font-size:13px;color:#333;margin-bottom:8px;font-weight:600}
+  .combo-sub{color:#e64340;font-size:12px;font-weight:400;margin-left:6px}
+  .combo-upload-list{display:flex;flex-wrap:wrap;gap:8px}
+  .combo-upload-list .receipt-item,.combo-upload-list .receipt-add{width:72px;height:72px}
+  .combo-upload-list .receipt-add .plus{font-size:20px}
+  .combo-upload-list .receipt-add span:last-child{font-size:11px}
+  .combo-textarea{width:100%;height:76px;border:1px solid rgba(34,36,38,.2);border-radius:2px;padding:6px 8px;font-size:12px;resize:none;background:#fff;font-family:inherit}
+  .combo-textarea:focus{outline:none;border-color:#0097cf;background:#e2f7ff}
+  .combo-right-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #e5e5e5}
+  .combo-right-title{font-size:14px;color:#01224f;font-weight:700}
+  .combo-right-empty,.combo-right-loading{min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#999}
+
   /* toast */
   .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:rgba(50,50,50,.9);color:#fff;padding:8px 18px;border-radius:3px;z-index:2000;display:none;font-size:13px}
   .toast.show{display:block;animation:toastIn .25s ease}
@@ -329,50 +346,96 @@
   </div>
 </div>
 
-<!-- ============ ④ 对比弹窗 (静态 + 可勾选) ============ -->
+<!-- ============ ④ 合并弹窗（上传 + 识别对比） ============ -->
 <div class="section">
   <div class="section-title">
-    <span class="no">4</span>修改运单新增回单识别成功 — 字段"原值 / 新值"对比弹窗
-    <span class="interactive-tag">可交互：试勾选覆盖项</span>
+    <span class="no">4</span>原有入口（运单列表 / 详情 / 回单磅单列表）— "上传电子回单 + 识别对比" 合并弹窗
+    <span class="interactive-tag">可交互：上传 → 识别图片 → 勾选覆盖</span>
   </div>
   <div class="section-desc">
-    修改运单新增回单且识别成功后弹出。<strong>空值字段默认勾选覆盖</strong>（绿底）；<strong>差异字段默认不勾</strong>（黄底）；一致字段灰态；主字段标蓝，网货平台开票场景下主字段差异行禁用。
+    把原"上传电子回单"弹窗和"字段对比弹窗"合并为一个双栏弹窗。<strong>左栏</strong>：装货/卸货回单上传 + 回单备注；<strong>右栏</strong>：识别图片按钮 + 识别结果对比表。<strong>不点"识别图片"按钮就不会发起识别和扣费</strong>，仅做回单归档。
   </div>
 
-  <div class="inline-dialog wide">
-    <div class="dlg-title"><span>识别结果确认 — 请选择要覆盖的字段（运单号 2024RW261112004）</span><span class="close">×</span></div>
-    <div class="dlg-body">
-      <div class="tip-box">本次新增回单共识别出 <strong>8 个字段</strong>。空值字段已默认勾选"覆盖"；存在差异的字段请人工确认。</div>
-      <table class="diff-table">
-        <thead>
-          <tr>
-            <th style="width:40px;"><input type="checkbox" class="fn-cb" onclick="toggleDemoAll(this)"></th>
-            <th style="width:150px;">字段</th>
-            <th>原值</th>
-            <th>识别新值</th>
-            <th style="width:80px;">状态</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="filled"><td class="center"><input type="checkbox" class="fn-cb demo-cb" checked onchange="refreshDemoCount()"></td><td>卸车单号</td><td><span style="color:#bbb;">（空）</span></td><td><span class="new-val">XS202611121205</span></td><td class="center" style="color:#14aa65;">新增填入</td></tr>
-          <tr class="filled"><td class="center"><input type="checkbox" class="fn-cb demo-cb" checked onchange="refreshDemoCount()"></td><td>卸货过磅时间</td><td><span style="color:#bbb;">（空）</span></td><td><span class="new-val">2026-11-13 09:18:22</span></td><td class="center" style="color:#14aa65;">新增填入</td></tr>
-          <tr class="changed"><td class="center"><input type="checkbox" class="fn-cb demo-cb" onchange="refreshDemoCount()"></td><td>卸车皮重</td><td><span class="old-val">19,200 kg</span></td><td><span class="new-val">19,280 kg</span></td><td class="center" style="color:#e35d00;">差异</td></tr>
-          <tr class="changed"><td class="center"><input type="checkbox" class="fn-cb demo-cb" onchange="refreshDemoCount()"></td><td>卸车毛重</td><td><span class="old-val">62,500 kg</span></td><td><span class="new-val">62,800 kg</span></td><td class="center" style="color:#e35d00;">差异</td></tr>
-          <tr class="changed"><td class="center"><input type="checkbox" class="fn-cb demo-cb" checked onchange="refreshDemoCount()"></td><td>卸车净重</td><td><span class="old-val">43,300 kg</span></td><td><span class="new-val">43,520 kg</span></td><td class="center" style="color:#e35d00;">差异</td></tr>
-          <tr><td class="center"><input type="checkbox" class="fn-cb" disabled></td><td>货物名称</td><td>0-5料「瓜米」</td><td>0-5料「瓜米」</td><td class="center" style="color:#999;">一致</td></tr>
-          <tr class="filled"><td class="center"><input type="checkbox" class="fn-cb demo-cb" checked onchange="refreshDemoCount()"></td><td>终点到达时间 <span style="color:#0097cf;font-size:10px;">（主字段）</span></td><td><span style="color:#bbb;">（空）</span></td><td><span class="new-val">2026-11-13 09:18:22</span></td><td class="center" style="color:#14aa65;">新增填入</td></tr>
-          <tr><td class="center"><input type="checkbox" class="fn-cb" disabled></td><td>始发发车时间 <span style="color:#0097cf;font-size:10px;">（主字段）</span></td><td>2026-11-12 10:30:00</td><td><span style="color:#bbb;">本次未识别</span></td><td class="center" style="color:#999;">未识别</td></tr>
-        </tbody>
-      </table>
-      <div class="legend">
-        <span><span class="dot filled"></span>原值为空 → 默认勾选覆盖</span>
-        <span><span class="dot changed"></span>存在差异 → 默认不勾选</span>
-        <span style="color:#999;">票据要求=网货平台开票 的保护入口下，主字段差异行将灰态禁用</span>
+  <div class="inline-dialog combo">
+    <div class="dlg-title"><span>上传电子回单 — 运单号 2024RW261112004</span><span class="close">×</span></div>
+
+    <div class="dlg-body combo-body">
+      <!-- 左侧上传区 -->
+      <div class="combo-left">
+        <div class="combo-group">
+          <div class="combo-group-h">装货回单 <span class="combo-sub">最多上传 10 个</span></div>
+          <div class="combo-upload-list" id="combo-zc-list"></div>
+        </div>
+        <div class="combo-group" style="margin-top:14px;">
+          <div class="combo-group-h">卸货回单 <span class="combo-sub">最多上传 10 个</span></div>
+          <div class="combo-upload-list" id="combo-xc-list"></div>
+        </div>
+        <div class="combo-group" style="margin-top:14px;">
+          <div class="combo-group-h">回单备注</div>
+          <textarea class="combo-textarea" placeholder="选填，最多 200 字" maxlength="200"></textarea>
+        </div>
+      </div>
+
+      <!-- 右侧识别/对比区 -->
+      <div class="combo-right">
+        <div class="combo-right-head">
+          <span class="combo-right-title">识别结果</span>
+          <button class="fn-btn fn-btn--primary" id="combo-recog-btn" onclick="comboRecognize()">
+            <span style="font-size:14px;">⚡</span> 识别图片
+          </button>
+        </div>
+
+        <!-- 初始空态 -->
+        <div class="combo-right-empty" id="combo-right-empty">
+          <div style="font-size:28px;color:#d3d3d3;margin-bottom:8px;">⚙</div>
+          <div style="color:#666;font-size:12px;">上传回单后点击「识别图片」按钮<br/>识别成功后在此展示字段原值/新值对比</div>
+          <div style="margin-top:12px;color:#999;font-size:11px;">· 识别将消耗 1 积分（单运单一次）</div>
+          <div style="color:#999;font-size:11px;">· 不点"识别图片"仅做回单归档，不扣费</div>
+        </div>
+
+        <!-- 识别中 -->
+        <div class="combo-right-loading" id="combo-right-loading" style="display:none;">
+          <div class="spinner" style="width:30px;height:30px;margin-bottom:10px;"></div>
+          <div style="color:#0097cf;">识别中…</div>
+        </div>
+
+        <!-- 识别完成 -->
+        <div class="combo-right-done" id="combo-right-done" style="display:none;">
+          <div class="tip-box" id="combo-tip">本次识别出 8 个字段。空值字段已默认勾选"覆盖"；存在差异的字段请人工确认。</div>
+          <table class="diff-table">
+            <thead>
+              <tr>
+                <th style="width:40px;"><input type="checkbox" class="fn-cb" onclick="toggleComboAll(this)"></th>
+                <th style="width:140px;">字段</th>
+                <th>原值</th>
+                <th>识别新值</th>
+                <th style="width:72px;">状态</th>
+              </tr>
+            </thead>
+            <tbody id="combo-tbody">
+              <tr class="filled"><td class="center"><input type="checkbox" class="fn-cb combo-cb" checked onchange="refreshComboCount()"></td><td>卸车单号</td><td><span style="color:#bbb;">（空）</span></td><td><span class="new-val">XS202611121205</span></td><td class="center" style="color:#14aa65;">新增填入</td></tr>
+              <tr class="filled"><td class="center"><input type="checkbox" class="fn-cb combo-cb" checked onchange="refreshComboCount()"></td><td>卸货过磅时间</td><td><span style="color:#bbb;">（空）</span></td><td><span class="new-val">2026-11-13 09:18:22</span></td><td class="center" style="color:#14aa65;">新增填入</td></tr>
+              <tr class="changed"><td class="center"><input type="checkbox" class="fn-cb combo-cb" onchange="refreshComboCount()"></td><td>卸车皮重</td><td><span class="old-val">19,200 kg</span></td><td><span class="new-val">19,280 kg</span></td><td class="center" style="color:#e35d00;">差异</td></tr>
+              <tr class="changed"><td class="center"><input type="checkbox" class="fn-cb combo-cb" onchange="refreshComboCount()"></td><td>卸车毛重</td><td><span class="old-val">62,500 kg</span></td><td><span class="new-val">62,800 kg</span></td><td class="center" style="color:#e35d00;">差异</td></tr>
+              <tr class="changed"><td class="center"><input type="checkbox" class="fn-cb combo-cb" checked onchange="refreshComboCount()"></td><td>卸车净重</td><td><span class="old-val">43,300 kg</span></td><td><span class="new-val">43,520 kg</span></td><td class="center" style="color:#e35d00;">差异</td></tr>
+              <tr><td class="center"><input type="checkbox" class="fn-cb" disabled></td><td>货物名称</td><td>0-5料「瓜米」</td><td>0-5料「瓜米」</td><td class="center" style="color:#999;">一致</td></tr>
+              <tr class="filled"><td class="center"><input type="checkbox" class="fn-cb combo-cb" checked onchange="refreshComboCount()"></td><td>终点到达时间 <span style="color:#0097cf;font-size:10px;">（主字段）</span></td><td><span style="color:#bbb;">（空）</span></td><td><span class="new-val">2026-11-13 09:18:22</span></td><td class="center" style="color:#14aa65;">新增填入</td></tr>
+              <tr><td class="center"><input type="checkbox" class="fn-cb" disabled></td><td>始发发车时间 <span style="color:#0097cf;font-size:10px;">（主字段）</span></td><td>2026-11-12 10:30:00</td><td><span style="color:#bbb;">本次未识别</span></td><td class="center" style="color:#999;">未识别</td></tr>
+            </tbody>
+          </table>
+          <div class="legend">
+            <span><span class="dot filled"></span>原值为空 → 默认勾选覆盖</span>
+            <span><span class="dot changed"></span>存在差异 → 默认不勾选</span>
+            <span style="color:#999;">票据=网货平台开票 保护入口下主字段差异行灰态禁用</span>
+          </div>
+        </div>
       </div>
     </div>
+
     <div class="dlg-footer">
+      <button class="fn-btn fn-btn--default" onclick="resetCombo()">重置本屏</button>
       <button class="fn-btn fn-btn--default">取消</button>
-      <button class="fn-btn fn-btn--primary">确定覆盖（已勾选 <span id="demo-count">4</span> 项）</button>
+      <button class="fn-btn fn-btn--primary">确定（已勾选覆盖 <span id="combo-count">4</span> 项 + 归档回单）</button>
     </div>
   </div>
 </div>
@@ -604,19 +667,91 @@ function resetEdit(){
   xcBtn.innerHTML='<span class="ico">⚡</span>识别卸车回单';xcBtn.classList.add('disabled');
 }
 
-// ===== ⑤ 对比弹窗 - 勾选计数 =====
-function toggleDemoAll(cb){
-  document.querySelectorAll('.demo-cb').forEach(c=>c.checked=cb.checked);
-  refreshDemoCount();
+// ===== ④ 合并弹窗 - 上传+识别对比 =====
+const comboState = {zc:[],xc:[],seq:1,recognized:false};
+
+function renderComboList(group){
+  const list=document.getElementById('combo-'+group+'-list');
+  const items=comboState[group];
+  let html='';
+  items.forEach(item=>{
+    const thumb=item.isPdf?'<div class="mock-pdf">PDF</div>':'<div class="thumb '+item.style+'"></div>';
+    const recogCls=item.status==='done'?'recognized':'';
+    html+=`<div class="receipt-item ${recogCls}">${thumb}<div class="remove" onclick="event.stopPropagation();comboRemove('${group}','${item.id}')">×</div></div>`;
+  });
+  html+=`<div class="receipt-add" onclick="comboAdd('${group}')"><span class="plus">+</span><span>上传</span></div>`;
+  list.innerHTML=html;
 }
-function refreshDemoCount(){
-  const n=document.querySelectorAll('.demo-cb:checked').length;
-  document.getElementById('demo-count').textContent=n;
+
+function comboAdd(group){
+  if(comboState[group].length>=10){toast('最多 10 张');return}
+  const style=['mock-1','mock-2','mock-3','mock-4'][(comboState.seq-1)%4];
+  const isPdf=Math.random()<0.1;
+  comboState[group].push({id:'K'+(comboState.seq++),style,isPdf,status:'uploaded'});
+  renderComboList(group);
+}
+
+function comboRemove(group,id){
+  if(!confirm('删除该回单？'))return;
+  comboState[group]=comboState[group].filter(i=>i.id!==id);
+  renderComboList(group);
+}
+
+function comboRecognize(){
+  const total=comboState.zc.length+comboState.xc.length;
+  if(total===0){toast('请先上传回单再识别');return}
+  if(comboState.recognized){toast('本运单已识别过，重新识别请删除旧回单后再识别');return}
+  // loading
+  document.getElementById('combo-right-empty').style.display='none';
+  document.getElementById('combo-right-loading').style.display='flex';
+  document.getElementById('combo-right-done').style.display='none';
+  const btn=document.getElementById('combo-recog-btn');
+  btn.disabled=true;btn.style.opacity='0.6';
+  setTimeout(()=>{
+    document.getElementById('combo-right-loading').style.display='none';
+    document.getElementById('combo-right-done').style.display='block';
+    comboState.recognized=true;
+    btn.innerHTML='<span style="font-size:14px;">✓</span> 已识别';
+    btn.style.opacity='0.6';
+    // 缩略图加"已识别"标签
+    [...comboState.zc,...comboState.xc].forEach(i=>i.status='done');
+    renderComboList('zc');renderComboList('xc');
+    refreshComboCount();
+    toast('识别完成，右侧查看对比结果');
+  },1500);
+}
+
+function toggleComboAll(cb){
+  document.querySelectorAll('.combo-cb:not(:disabled)').forEach(c=>c.checked=cb.checked);
+  refreshComboCount();
+}
+function refreshComboCount(){
+  const n=document.querySelectorAll('.combo-cb:checked').length;
+  document.getElementById('combo-count').textContent=n;
+}
+
+function resetCombo(){
+  comboState.zc=[];comboState.xc=[];comboState.seq=1;comboState.recognized=false;
+  renderComboList('zc');renderComboList('xc');
+  document.getElementById('combo-right-empty').style.display='flex';
+  document.getElementById('combo-right-loading').style.display='none';
+  document.getElementById('combo-right-done').style.display='none';
+  const btn=document.getElementById('combo-recog-btn');
+  btn.disabled=false;btn.style.opacity='1';
+  btn.innerHTML='<span style="font-size:14px;">⚡</span> 识别图片';
+  // 全部复选框回默认
+  document.querySelectorAll('.combo-cb').forEach(c=>{
+    const defaultChecked=c.closest('tr').classList.contains('filled');
+    c.checked=defaultChecked;
+  });
+  refreshComboCount();
 }
 
 // 初始化
 renderCreateList('zc');renderCreateList('xc');
 resetEdit();
+renderComboList('zc');renderComboList('xc');
+refreshComboCount();
 </script>
 
 </body>

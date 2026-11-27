@@ -37,6 +37,11 @@
   .receipt-content{flex:1}
   .receipt-group-title{font-size:12px;color:#666;margin-bottom:6px;display:flex;align-items:center;gap:8px}
   .receipt-group-title .count{color:#0097cf;font-weight:600}
+  .receipt-group-title .recog-btn{margin-left:auto;padding:2px 10px;border:1px solid #b9ccd7;background:linear-gradient(-180deg,#fff,#f7f7f7 96%);color:#0097cf;border-radius:2px;cursor:pointer;font-size:12px;line-height:18px;display:inline-flex;align-items:center;gap:3px}
+  .receipt-group-title .recog-btn:hover{border-color:#378cbe;background:#378cbe;color:#fff}
+  .receipt-group-title .recog-btn.disabled{opacity:.45;cursor:not-allowed}
+  .receipt-group-title .recog-btn.disabled:hover{border-color:#b9ccd7;background:linear-gradient(-180deg,#fff,#f7f7f7 96%);color:#0097cf}
+  .receipt-group-title .recog-btn .ico{font-size:12px}
   .receipt-list{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
   .receipt-item{width:92px;height:92px;border:1px solid #d3d3d3;border-radius:2px;background:#fafafa;position:relative;overflow:hidden;cursor:pointer}
   .receipt-item:hover{border-color:#0097cf}
@@ -53,6 +58,15 @@
   .receipt-add .plus{font-size:24px;line-height:20px}
   .receipt-tip{font-size:11px;color:#999;margin-top:4px;line-height:1.6}
   .receipt-tip strong{color:#14aa65}
+
+  /* 识别结果条（挂在缩略图正下方） */
+  .recog-inline{background:#f8fbfd;border:1px solid #d3e4f0;border-radius:2px;padding:8px 12px;margin-top:-4px;margin-bottom:10px;font-size:12px;color:#333;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+  .recog-inline .tag{display:inline-block;font-size:10px;color:#0097cf;border:1px solid #d3e4f0;background:#fff;border-radius:2px;padding:0 4px;line-height:14px;margin-right:6px}
+  .recog-inline .item{color:#333}
+  .recog-inline .item span{color:#666}
+  .recog-inline.empty{background:#fdf4e8;border-color:#f0d99a;color:#73531b}
+  .recog-inline .link{color:#0097cf;cursor:pointer;margin-left:auto;font-size:11px}
+  .recog-inline .link:hover{text-decoration:underline}
 
   /* 按钮 */
   .fn-btn{height:28px;padding:5px 10px;border-radius:2px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;user-select:none;line-height:16px}
@@ -164,15 +178,25 @@
       <div class="receipt-row">
         <div class="ywq-label">回单照片：</div>
         <div class="receipt-content">
-          <div class="receipt-group-title">装车回单 <span class="count"><span id="c-zc-count">0</span> / 10</span></div>
+          <div class="receipt-group-title">
+            装车回单 <span class="count"><span id="c-zc-count">0</span> / 10</span>
+            <button class="recog-btn disabled" id="c-zc-btn" onclick="createRecognize('zc')" title="先上传装车回单再点识别"><span class="ico">⚡</span>识别装车回单</button>
+          </div>
           <div class="receipt-list" id="c-zc-list">
             <div class="receipt-add" onclick="createAdd('zc')"><span class="plus">+</span><span>上传回单</span></div>
           </div>
-          <div class="receipt-group-title" style="margin-top:6px;">卸车回单 <span class="count"><span id="c-xc-count">0</span> / 10</span></div>
+          <div class="recog-inline" id="c-zc-inline" style="display:none;"></div>
+
+          <div class="receipt-group-title" style="margin-top:6px;">
+            卸车回单 <span class="count"><span id="c-xc-count">0</span> / 10</span>
+            <button class="recog-btn disabled" id="c-xc-btn" onclick="createRecognize('xc')" title="先上传卸车回单再点识别"><span class="ico">⚡</span>识别卸车回单</button>
+          </div>
           <div class="receipt-list" id="c-xc-list">
             <div class="receipt-add" onclick="createAdd('xc')"><span class="plus">+</span><span>上传回单</span></div>
           </div>
-          <div class="receipt-tip">支持 jpg/png/pdf，装/卸货回单各≤10张；<strong>已开启"磅单识别"</strong>，上传后自动识别并回填"运行情况"（创建态：空值填入、已有值不覆盖）。</div>
+          <div class="recog-inline" id="c-xc-inline" style="display:none;"></div>
+
+          <div class="receipt-tip">支持 jpg/png/pdf，装/卸货回单各≤10张；<strong>已开启"磅单识别"</strong>。点右侧「识别」按钮即可对该组回单统一识别并回填"运行情况"（创建态：空值填入、已有值不覆盖）。</div>
         </div>
       </div>
     </div>
@@ -202,7 +226,10 @@
       <div class="receipt-row" style="border-top:none;padding-top:0;margin-top:0;">
         <div class="ywq-label">回单照片：</div>
         <div class="receipt-content">
-          <div class="receipt-group-title">装车回单 <span class="count">2 / 10</span></div>
+          <div class="receipt-group-title">
+            装车回单 <span class="count">2 / 10</span>
+            <button class="recog-btn"><span class="ico">⚡</span>识别装车回单</button>
+          </div>
           <div class="receipt-list">
             <div class="receipt-item recognized"><div class="thumb mock-1"></div></div>
             <div class="receipt-item recognizing">
@@ -210,7 +237,20 @@
               <div class="mask"><div class="spinner"></div><span>识别中…</span></div>
             </div>
           </div>
-          <div class="receipt-group-title" style="margin-top:6px;">卸车回单 <span class="count">1 / 10</span></div>
+          <div class="recog-inline">
+            <span class="tag">识别结果</span>
+            <span class="item"><span>装车单号：</span>KS202611120334</span>
+            <span class="item"><span>过磅时间：</span>2026-11-12 17:25:50</span>
+            <span class="item"><span>皮重：</span>19,280 kg</span>
+            <span class="item"><span>毛重：</span>62,800 kg</span>
+            <span class="item"><span>净重：</span>43,520 kg</span>
+            <span class="item"><span>货物：</span>0-5料「瓜米」</span>
+          </div>
+
+          <div class="receipt-group-title" style="margin-top:6px;">
+            卸车回单 <span class="count">1 / 10</span>
+            <button class="recog-btn disabled" title="识别中"><span class="ico">⚡</span>识别卸车回单</button>
+          </div>
           <div class="receipt-list">
             <div class="receipt-item recognizing">
               <div class="mock-pdf">PDF</div>
@@ -218,62 +258,26 @@
             </div>
             <div class="receipt-add"><span class="plus">+</span><span>上传回单</span></div>
           </div>
-          <div class="receipt-tip">识别期间该缩略图不响应任何点击，防止误删；若识别超时/失败，提示"识别失败"但回单照片仍保留归档。</div>
+          <div class="recog-inline empty">
+            <span class="tag" style="color:#73531b;border-color:#f0d99a;">提示</span>
+            识别中…完成后此处展示"卸车单号 / 过磅时间 / 皮重 / 毛重 / 净重 / 货物"等识别字段
+          </div>
+
+          <div class="receipt-tip">点击组标题右侧的「识别装车回单/识别卸车回单」按钮，对本组所有未识别的回单批量识别；期间按钮灰态、缩略图不响应点击。</div>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ============ ③ 查看识别结果弹窗 (静态) ============ -->
+<!-- ============ ③ 修改运单 新增/删除 (可交互) ============ -->
 <div class="section">
   <div class="section-title">
-    <span class="no">3</span>点击已识别缩略图 — 查看回单图 + 识别结果弹窗
-    <span class="static-tag">静态示意</span>
+    <span class="no">3</span>修改运单 — 支持新增、删除回单
+    <span class="interactive-tag">可交互：点+号上传、点"识别"按钮、点×删除</span>
   </div>
   <div class="section-desc">
-    任意已识别缩略图点击后弹窗，上半部分为回单大图+工具栏（旋转/缩放/下载），下半部分结构化展示识别字段。
-  </div>
-
-  <div class="inline-dialog">
-    <div class="dlg-title"><span>回单预览与识别结果</span><span class="close">×</span></div>
-    <div class="dlg-body">
-      <div class="img-viewer">
-        <div class="big-img">装车磅单（示意图）</div>
-        <div class="img-toolbar"><span>⛶</span><span>↺</span><span>↻</span><span>＋</span><span>－</span><span>1:1</span><span>⬇</span></div>
-      </div>
-      <div class="img-thumbs">
-        <div class="t t1 active"></div>
-        <div class="t t2"></div>
-        <div class="t t3">PDF</div>
-      </div>
-      <div class="recog-result">
-        <h4>识别结果</h4>
-        <div class="kv">
-          <div><span>装车单号：</span>KS202611120334</div>
-          <div><span>装货过磅时间：</span>2026-11-12 17:25:50</div>
-          <div><span>装车皮重：</span>19,280 kg</div>
-          <div><span>装车毛重：</span>62,800 kg</div>
-          <div><span>装车净重：</span>43,520 kg</div>
-          <div><span>货物名称：</span>0-5料「瓜米」</div>
-          <div><span>自定义字段1：</span>-</div>
-          <div><span>自定义字段2：</span>安运3688船</div>
-          <div><span>自定义字段3：</span>广西扬航建材有限公司</div>
-        </div>
-      </div>
-    </div>
-    <div class="dlg-footer"><button class="fn-btn fn-btn--default">关闭</button></div>
-  </div>
-</div>
-
-<!-- ============ ④ 修改运单 新增/删除 (可交互) ============ -->
-<div class="section">
-  <div class="section-title">
-    <span class="no">4</span>修改运单 — 支持新增、删除回单
-    <span class="interactive-tag">可交互：点+号/删除/查看</span>
-  </div>
-  <div class="section-desc">
-    从运单列表进入"修改运单"后，运行情况各字段已有原值。<strong>点删除</strong>（悬停缩略图右上角×）：字段原值保留不回退；<strong>点+号上传</strong>：识别成功后触发下方 ⑤ 字段对比弹窗。
+    从运单列表进入"修改运单"后，运行情况各字段已有原值。<strong>点删除</strong>（悬停缩略图右上角×）：字段原值保留不回退；<strong>点+号上传</strong>后，点组标题右侧的「识别」按钮触发识别，识别结果直接在缩略图下方一栏展示；若字段值存在差异则弹下方 ④ 字段对比弹窗。
   </div>
 
   <div class="ywq-tabs">
@@ -300,11 +304,21 @@
       <div class="receipt-row">
         <div class="ywq-label">回单照片：</div>
         <div class="receipt-content">
-          <div class="receipt-group-title">装车回单 <span class="count"><span id="e-zc-count">2</span> / 10</span></div>
+          <div class="receipt-group-title">
+            装车回单 <span class="count"><span id="e-zc-count">2</span> / 10</span>
+            <button class="recog-btn" id="e-zc-btn" onclick="editRecognize('zc')"><span class="ico">⚡</span>识别装车回单</button>
+          </div>
           <div class="receipt-list" id="e-zc-list"></div>
-          <div class="receipt-group-title" style="margin-top:6px;">卸车回单 <span class="count"><span id="e-xc-count">0</span> / 10</span></div>
+          <div class="recog-inline" id="e-zc-inline" style="display:none;"></div>
+
+          <div class="receipt-group-title" style="margin-top:6px;">
+            卸车回单 <span class="count"><span id="e-xc-count">0</span> / 10</span>
+            <button class="recog-btn disabled" id="e-xc-btn" onclick="editRecognize('xc')" title="先上传卸车回单再点识别"><span class="ico">⚡</span>识别卸车回单</button>
+          </div>
           <div class="receipt-list" id="e-xc-list"></div>
-          <div class="receipt-tip"><strong style="color:#e35d00;">鼠标悬停缩略图右上角 × 可删除</strong>；删除后"运行情况"字段保留原值。点+号上传卸车磅单后将弹出字段对比框。</div>
+          <div class="recog-inline" id="e-xc-inline" style="display:none;"></div>
+
+          <div class="receipt-tip"><strong style="color:#e35d00;">鼠标悬停缩略图右上角 × 可删除</strong>；删除后"运行情况"字段保留原值。点+号上传新回单后，点组标题右侧的「识别」按钮——若和已有字段有差异会弹字段对比框。</div>
         </div>
       </div>
     </div>
@@ -315,10 +329,10 @@
   </div>
 </div>
 
-<!-- ============ ⑤ 对比弹窗 (静态 + 可勾选) ============ -->
+<!-- ============ ④ 对比弹窗 (静态 + 可勾选) ============ -->
 <div class="section">
   <div class="section-title">
-    <span class="no">5</span>新增回单识别成功 — 字段"原值 / 新值"对比弹窗
+    <span class="no">4</span>修改运单新增回单识别成功 — 字段"原值 / 新值"对比弹窗
     <span class="interactive-tag">可交互：试勾选覆盖项</span>
   </div>
   <div class="section-desc">
@@ -371,40 +385,61 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
 
 // ===== ① 创建态 - 可交互上传 =====
 const createState = {zc:[],xc:[],seq:1};
-const MOCK_POOL_ZC = [{
+const MOCK_ZC = {
   fields:{c_zcdh:'KS202611120334',c_zcpz:'19,280',c_zcmz:'62,800',c_zcjz:'43,520',c_hwmc:'0-5料「瓜米」',c_zhsj:'2026-11-12 17:25:50',c_zhz:'62.80'},
-  recog:{'装车单号':'KS202611120334','装货过磅时间':'2026-11-12 17:25:50','装车皮重':'19,280 kg','装车毛重':'62,800 kg','装车净重':'43,520 kg','货物名称':'0-5料「瓜米」'}
-}];
-const MOCK_POOL_XC = [{
+  inline:[{k:'装车单号',v:'KS202611120334'},{k:'过磅时间',v:'2026-11-12 17:25:50'},{k:'皮重',v:'19,280 kg'},{k:'毛重',v:'62,800 kg'},{k:'净重',v:'43,520 kg'},{k:'货物',v:'0-5料「瓜米」'}]
+};
+const MOCK_XC = {
   fields:{c_xcdh:'XS202611130125',c_xcjz:'43,520',c_xhsj:'2026-11-13 09:18:22'},
-  recog:{'卸车单号':'XS202611130125','卸货过磅时间':'2026-11-13 09:18:22','卸车皮重':'19,260 kg','卸车毛重':'62,780 kg','卸车净重':'43,520 kg'}
-}];
+  inline:[{k:'卸车单号',v:'XS202611130125'},{k:'过磅时间',v:'2026-11-13 09:18:22'},{k:'皮重',v:'19,260 kg'},{k:'毛重',v:'62,780 kg'},{k:'净重',v:'43,520 kg'}]
+};
 
 function createAdd(group){
   if(createState[group].length>=10){toast('最多 10 张');return}
   const style=['mock-1','mock-2','mock-3'][(createState.seq-1)%3];
   const isPdf=Math.random()<0.15;
-  const pool=group==='zc'?MOCK_POOL_ZC:MOCK_POOL_XC;
-  const recog=pool[0];
-  const item={id:'C'+(createState.seq++),style,isPdf,recog,status:'recognizing'};
+  const item={id:'C'+(createState.seq++),style,isPdf,status:'uploaded'};
   createState[group].push(item);
   renderCreateList(group);
+  refreshRecogBtn('c',group);
+}
+
+function createRecognize(group){
+  const items=createState[group];
+  const pending=items.filter(i=>i.status==='uploaded');
+  if(pending.length===0){toast('请先上传回单');return}
+  pending.forEach(i=>i.status='recognizing');
+  renderCreateList(group);
+  // 按钮转 loading 态
+  const btn=document.getElementById('c-'+group+'-btn');
+  btn.classList.add('disabled');
+  btn.innerHTML='<span class="ico">⟳</span>识别中…';
   setTimeout(()=>{
-    item.status='done';
+    pending.forEach(i=>i.status='done');
     renderCreateList(group);
+    const mock=group==='zc'?MOCK_ZC:MOCK_XC;
+    // 回填字段：空值填入、已有值不覆盖
     let filled=0;
-    for(const k in recog.fields){
+    for(const k in mock.fields){
       const el=document.getElementById(k);
       if(el && el.classList.contains('empty')){
         el.classList.remove('empty');
         el.classList.add('filled','highlight');
         const unit=el.querySelector('.ywq-unit');
-        el.innerHTML=recog.fields[k]+' <span class="badge-recog">回单识别</span>'+(unit?unit.outerHTML:'');
+        el.innerHTML=mock.fields[k]+' <span class="badge-recog">回单识别</span>'+(unit?unit.outerHTML:'');
         filled++;
       }
     }
+    // 渲染底部识别条
+    const inline=document.getElementById('c-'+group+'-inline');
+    inline.style.display='flex';
+    inline.innerHTML='<span class="tag">识别结果</span>' +
+      mock.inline.map(it=>`<span class="item"><span>${it.k}：</span>${it.v}</span>`).join('');
+    btn.innerHTML=`<span class="ico">⚡</span>重新识别${group==='zc'?'装车':'卸车'}回单`;
+    btn.classList.remove('disabled');
+    refreshRecogBtn('c',group);
     toast(`识别完成，回填 ${filled} 个空字段`);
-  },2000);
+  },1500);
 }
 
 function renderCreateList(group){
@@ -414,34 +449,42 @@ function renderCreateList(group){
   let html='';
   items.forEach(item=>{
     const thumb=item.isPdf?'<div class="mock-pdf">PDF</div>':'<div class="thumb '+item.style+'"></div>';
-    const recogCls=item.status==='done'?'recognized':'recognizing';
+    let recogCls='';
+    if(item.status==='done')recogCls='recognized';
+    else if(item.status==='recognizing')recogCls='recognizing';
     const mask=item.status==='recognizing'?'<div class="mask"><div class="spinner"></div><span>识别中…</span></div>':'';
-    html+=`<div class="receipt-item ${recogCls}" onclick="viewCreate('${group}','${item.id}')">${thumb}${mask}<div class="remove" onclick="event.stopPropagation();removeCreate('${group}','${item.id}')">×</div></div>`;
+    html+=`<div class="receipt-item ${recogCls}">${thumb}${mask}<div class="remove" onclick="event.stopPropagation();removeCreate('${group}','${item.id}')">×</div></div>`;
   });
   html+=`<div class="receipt-add" onclick="createAdd('${group}')"><span class="plus">+</span><span>上传回单</span></div>`;
   list.innerHTML=html;
+}
+
+function refreshRecogBtn(prefix,group){
+  const state=prefix==='c'?createState:editState;
+  const btn=document.getElementById(prefix+'-'+group+'-btn');
+  if(!btn)return;
+  const hasPending=state[group].some(i=>i.status==='uploaded');
+  if(hasPending){btn.classList.remove('disabled');btn.title=''}
+  else{btn.classList.add('disabled');btn.title='先上传回单再点识别'}
 }
 
 function removeCreate(group,id){
   if(!confirm('删除该回单？\n（已回填字段值保留不回退）'))return;
   createState[group]=createState[group].filter(i=>i.id!==id);
   renderCreateList(group);
+  refreshRecogBtn('c',group);
   toast('已删除');
-}
-
-function viewCreate(group,id){
-  const item=createState[group].find(i=>i.id===id);
-  if(!item)return;
-  if(item.status==='recognizing'){toast('识别中，请稍候…');return}
-  // 简化：alert 识别结果
-  let msg='识别结果：\n';
-  for(const k in item.recog.recog){msg+=`${k}：${item.recog.recog[k]}\n`}
-  alert(msg);
 }
 
 function resetCreate(){
   createState.zc=[];createState.xc=[];createState.seq=1;
   renderCreateList('zc');renderCreateList('xc');
+  ['c-zc-inline','c-xc-inline'].forEach(id=>{const el=document.getElementById(id);el.style.display='none';el.innerHTML=''});
+  ['c-zc-btn','c-xc-btn'].forEach(id=>{
+    const b=document.getElementById(id);
+    b.innerHTML=`<span class="ico">⚡</span>识别${id.includes('zc')?'装车':'卸车'}回单`;
+    b.classList.add('disabled');
+  });
   const ids=['c_zhz','c_zcdh','c_zcpz','c_zcmz','c_zcjz','c_xcdh','c_xcjz','c_hwmc','c_zhsj','c_xhsj'];
   const unitMap={c_zhz:'吨',c_zcpz:'kg',c_zcmz:'kg',c_zcjz:'kg',c_xcjz:'kg'};
   const placeMap={c_zhsj:'请选择',c_xhsj:'请选择'};
@@ -455,11 +498,31 @@ function resetCreate(){
   });
 }
 
-// ===== ④ 修改态 - 可交互删除/新增 =====
+// ===== ③ 修改态 - 可交互删除/新增 =====
+// 装车回单初始 2 张「已识别」，携带识别结果
 const editState={
-  zc:[{id:'E1',style:'mock-1',isPdf:false,status:'done'},{id:'E2',style:'mock-2',isPdf:false,status:'done'}],
+  zc:[
+    {id:'E1',style:'mock-1',isPdf:false,status:'done'},
+    {id:'E2',style:'mock-2',isPdf:false,status:'done'}
+  ],
   xc:[]
 };
+// 装车回单已识别过，默认展示识别结果
+const EDIT_ZC_INLINE = [
+  {k:'装车单号',v:'KS202611110999'},
+  {k:'过磅时间',v:'2026-11-12 10:30:00'},
+  {k:'皮重',v:'19,200 kg'},
+  {k:'毛重',v:'62,500 kg'},
+  {k:'净重',v:'43,300 kg'},
+  {k:'货物',v:'0-5料「瓜米」'}
+];
+const EDIT_XC_INLINE = [
+  {k:'卸车单号',v:'XS202611130125'},
+  {k:'过磅时间',v:'2026-11-13 09:18:22'},
+  {k:'皮重',v:'19,280 kg'},
+  {k:'毛重',v:'62,800 kg'},
+  {k:'净重',v:'43,520 kg'}
+];
 
 function renderEditList(group){
   const list=document.getElementById('e-'+group+'-list');
@@ -468,9 +531,11 @@ function renderEditList(group){
   let html='';
   items.forEach(item=>{
     const thumb=item.isPdf?'<div class="mock-pdf">PDF</div>':'<div class="thumb '+item.style+'"></div>';
-    const recogCls=item.status==='done'?'recognized':'recognizing';
+    let recogCls='';
+    if(item.status==='done')recogCls='recognized';
+    else if(item.status==='recognizing')recogCls='recognizing';
     const mask=item.status==='recognizing'?'<div class="mask"><div class="spinner"></div><span>识别中…</span></div>':'';
-    html+=`<div class="receipt-item ${recogCls}" onclick="viewEdit('${group}','${item.id}')">${thumb}${mask}<div class="remove" onclick="event.stopPropagation();removeEdit('${group}','${item.id}')">×</div></div>`;
+    html+=`<div class="receipt-item ${recogCls}">${thumb}${mask}<div class="remove" onclick="event.stopPropagation();removeEdit('${group}','${item.id}')">×</div></div>`;
   });
   html+=`<div class="receipt-add" onclick="editAdd('${group}')"><span class="plus">+</span><span>上传回单</span></div>`;
   list.innerHTML=html;
@@ -478,18 +543,37 @@ function renderEditList(group){
 
 function editAdd(group){
   if(editState[group].length>=10){toast('最多 10 张');return}
-  const item={id:'E'+Date.now(),style:'mock-3',isPdf:false,status:'recognizing'};
+  const item={id:'E'+Date.now(),style:'mock-3',isPdf:false,status:'uploaded'};
   editState[group].push(item);
   renderEditList(group);
+  refreshRecogBtn('e',group);
+  toast('上传成功，点"识别"按钮发起识别');
+}
+
+function editRecognize(group){
+  const items=editState[group];
+  const pending=items.filter(i=>i.status==='uploaded');
+  if(pending.length===0){toast('请先上传新回单');return}
+  pending.forEach(i=>i.status='recognizing');
+  renderEditList(group);
+  const btn=document.getElementById('e-'+group+'-btn');
+  btn.classList.add('disabled');
+  btn.innerHTML='<span class="ico">⟳</span>识别中…';
   setTimeout(()=>{
-    item.status='done';
+    pending.forEach(i=>i.status='done');
     renderEditList(group);
-    if(group==='xc'){
-      toast('识别完成，弹出字段对比框 → 请看第 ⑤ 屏');
-      document.querySelector('.inline-dialog.wide').scrollIntoView({behavior:'smooth',block:'center'});
-    } else {
-      toast('识别完成');
-    }
+    btn.innerHTML=`<span class="ico">⚡</span>重新识别${group==='zc'?'装车':'卸车'}回单`;
+    btn.classList.remove('disabled');
+    refreshRecogBtn('e',group);
+    // 底部识别条
+    const inline=document.getElementById('e-'+group+'-inline');
+    inline.style.display='flex';
+    const data=group==='zc'?EDIT_ZC_INLINE:EDIT_XC_INLINE;
+    inline.innerHTML='<span class="tag">识别结果</span>' +
+      data.map(it=>`<span class="item"><span>${it.k}：</span>${it.v}</span>`).join('');
+    // 修改场景，若与现有字段存在差异 → 滚到对比弹窗屏
+    toast('识别完成，下方出现字段对比框 → 请看第 ④ 屏');
+    setTimeout(()=>document.querySelector('.inline-dialog.wide').scrollIntoView({behavior:'smooth',block:'center'}),400);
   },1500);
 }
 
@@ -497,21 +581,27 @@ function removeEdit(group,id){
   if(!confirm('删除该回单？\n（运行情况字段保留原值，不回退）'))return;
   editState[group]=editState[group].filter(i=>i.id!==id);
   renderEditList(group);
+  refreshRecogBtn('e',group);
   toast('已删除，字段原值保留');
-}
-
-function viewEdit(group,id){
-  const item=editState[group].find(i=>i.id===id);
-  if(!item)return;
-  if(item.status==='recognizing'){toast('识别中，请稍候…');return}
-  document.querySelector('.inline-dialog').scrollIntoView({behavior:'smooth',block:'center'});
-  toast('查看识别结果 → 请看第 ③ 屏');
 }
 
 function resetEdit(){
   editState.zc=[{id:'E1',style:'mock-1',isPdf:false,status:'done'},{id:'E2',style:'mock-2',isPdf:false,status:'done'}];
   editState.xc=[];
   renderEditList('zc');renderEditList('xc');
+  // 装车默认展示识别结果条
+  const zcInline=document.getElementById('e-zc-inline');
+  zcInline.style.display='flex';
+  zcInline.innerHTML='<span class="tag">识别结果</span>' +
+    EDIT_ZC_INLINE.map(it=>`<span class="item"><span>${it.k}：</span>${it.v}</span>`).join('');
+  // 卸车未上传，隐藏
+  const xcInline=document.getElementById('e-xc-inline');
+  xcInline.style.display='none';xcInline.innerHTML='';
+  // 按钮重置
+  const zcBtn=document.getElementById('e-zc-btn');
+  zcBtn.innerHTML='<span class="ico">⚡</span>重新识别装车回单';zcBtn.classList.remove('disabled');
+  const xcBtn=document.getElementById('e-xc-btn');
+  xcBtn.innerHTML='<span class="ico">⚡</span>识别卸车回单';xcBtn.classList.add('disabled');
 }
 
 // ===== ⑤ 对比弹窗 - 勾选计数 =====
@@ -526,7 +616,7 @@ function refreshDemoCount(){
 
 // 初始化
 renderCreateList('zc');renderCreateList('xc');
-renderEditList('zc');renderEditList('xc');
+resetEdit();
 </script>
 
 </body>
